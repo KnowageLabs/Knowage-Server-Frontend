@@ -95,7 +95,8 @@ const getFormattedDateParameter = (date: any, useDefaultFormat?: boolean): strin
     const format = date instanceof Date ? undefined : 'dd/MM/yyyy'
     const formattedDate = luxonFormatDate(date, format, useDefaultFormat ? undefined : knowageStore.configurations?.['SPAGOBI.DATE-FORMAT-SERVER.format'])
     if (formattedDate === 'Invalid DateTime') {
-        return luxonFormatDate(new Date(date), undefined, useDefaultFormat ? undefined : knowageStore.configurations?.['SPAGOBI.DATE-FORMAT-SERVER.format'])
+        const fallbackDate = luxonFormatDate(new Date(date), undefined, useDefaultFormat ? undefined : knowageStore.configurations?.['SPAGOBI.DATE-FORMAT-SERVER.format'])
+        return fallbackDate === 'Invalid DateTime' ? '' : fallbackDate
     } else return formattedDate
 }
 

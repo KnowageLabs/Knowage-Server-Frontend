@@ -60,7 +60,9 @@ const getFormattedDriverValue = (filter: iParameter | IDashboardDatasetDriver) =
     if (!filter || !filter.parameterValue) return ''
     let value = ''
     for (let i = 0; i < filter.parameterValue.length; i++) {
-        filter.parameterValue.length > 1 ? (value += `'${filter.parameterValue[i].value}'`) : (value += filter.parameterValue[i].value)
+        // an empty date driver holds null, which would otherwise become the string 'null'
+        const tempValue = filter.parameterValue[i].value ?? ''
+        filter.parameterValue.length > 1 ? (value += `'${tempValue}'`) : (value += tempValue)
         value += i === filter.parameterValue.length ? '' : ','
     }
     return value.substring(0, value.length - 1)
@@ -70,7 +72,8 @@ const getFormattedDriverDescription = (filter: iParameter | IDashboardDatasetDri
     if (!filter || !filter.parameterValue) return ''
     let description = ''
     for (let i = 0; i < filter.parameterValue.length; i++) {
-        filter.parameterValue.length > 1 ? (description += `'${filter.parameterValue[i].description}'`) : (description += filter.parameterValue[i].description)
+        const tempDescription = filter.parameterValue[i].description ?? ''
+        filter.parameterValue.length > 1 ? (description += `'${tempDescription}'`) : (description += tempDescription)
         description += i === filter.parameterValue.length - 1 ? '' : ','
     }
     return description
