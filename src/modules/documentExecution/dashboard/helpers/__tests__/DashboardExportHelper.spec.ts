@@ -89,6 +89,16 @@ describe('createDatasetExportBody', () => {
         expect(createDatasetExportBody({}, '$P{year} $P{year_description} $V{totals} $V{totals.sales}', dashboard).fileName).toBe('2025,2026 Selected years 0 42')
     })
 
+    it.each([
+        ["'North','South'", "'North','South'"],
+        [["North'", "South'"], "North',South'"]
+    ])('preserves apostrophes from multivalue drivers in the export filename (%j)', (value, expected) => {
+        const dashboard = createDashboard()
+        dashboard.drivers = [{ urlName: 'Prova', value }]
+
+        expect(createDatasetExportBody({}, 'Sales $P{Prova}', dashboard).fileName).toBe(`Sales ${expected}`)
+    })
+
     it.each([undefined, null, '', '  ', '$P{missing}$V{missing}'])('preserves default naming for an empty resolved template %s', (template) => {
         expect(createDatasetExportBody({}, template, undefined)).not.toHaveProperty('fileName')
     })
