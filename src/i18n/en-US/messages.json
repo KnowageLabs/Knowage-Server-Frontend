@@ -184,7 +184,7 @@
             "licenseInvalid": "License is not valid or expired. Some of the features may not work properly.",
             "refresh": "Something went wrong. Try refreshing the page",
             "sameFileName": "It is not possible to upload a file with the same name",
-            "saving": "Error saving",
+            "saving": "Unable to save changes.",
             "tags": {
                 "tagIsNotValid": "Tag ({tag}) is not valid'"
             },

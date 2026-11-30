@@ -322,10 +322,12 @@ export default defineComponent({
                             })
                         })
                         .catch((error) => {
-                            this.setError({
-                                title: error.title,
-                                msg: error.msg
-                            })
+                            if (error.title || error.msg) {
+                                    this.setError({
+                                        title: error.title,
+                                        msg: error.msg
+                                    })
+                                }
                         })
                         .finally(() => {
                             this.viewMode = 'hint'
