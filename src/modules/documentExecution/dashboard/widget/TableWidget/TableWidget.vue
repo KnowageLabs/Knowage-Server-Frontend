@@ -260,7 +260,7 @@ export default defineComponent({
             if (rowsConfiguration.height && rowsConfiguration.height != 0) return rowsConfiguration.height
             else return 25
         },
-        createGridColumns(responseFields) {
+        createGridColumns(responseFields = [] as any[]) {
             const columns = [] as any
             const columnGroups = {}
             this.columnsNameArray = []
