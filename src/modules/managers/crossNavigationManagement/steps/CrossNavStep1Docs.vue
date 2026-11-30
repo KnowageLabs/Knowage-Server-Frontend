@@ -1,27 +1,32 @@
 <template>
     <div class="row q-col-gutter-md q-pt-sm">
+        <!-- QInput binds @click to its inner <input> only, so the click handler sits on a wrapper to also cover the icons -->
         <div class="col-6">
-            <q-input :model-value="simpleNavigation.fromDoc" :label="$t('managers.crossNavigationManagement.originDoc')" dense outlined readonly class="cursor-pointer" :placeholder="$t('managers.crossNavigationManagement.noDocSelected')" @click="openDocDialog('origin')">
-                <template #prepend>
-                    <q-icon name="description" :color="simpleNavigation.fromDoc ? 'primary' : 'grey-6'" />
-                </template>
-                <template #append>
-                    <q-spinner v-if="loading && activeDocType === 'origin'" color="primary" size="xs" />
-                    <q-icon v-else name="search" color="grey-6" />
-                </template>
-            </q-input>
+            <div class="cursor-pointer" @click="openDocDialog('origin')">
+                <q-input :model-value="simpleNavigation.fromDoc" :label="$t('managers.crossNavigationManagement.originDoc')" dense outlined readonly class="cursor-pointer" :placeholder="$t('managers.crossNavigationManagement.noDocSelected')">
+                    <template #prepend>
+                        <q-icon name="description" :color="simpleNavigation.fromDoc ? 'primary' : 'grey-6'" />
+                    </template>
+                    <template #append>
+                        <q-spinner v-if="loading && activeDocType === 'origin'" color="primary" size="xs" />
+                        <q-icon v-else name="search" color="grey-6" />
+                    </template>
+                </q-input>
+            </div>
         </div>
 
         <div class="col-6">
-            <q-input :model-value="simpleNavigation.toDoc" :label="$t('managers.crossNavigationManagement.targetDoc')" dense outlined readonly class="cursor-pointer" :placeholder="$t('managers.crossNavigationManagement.noDocSelected')" @click="openDocDialog('target')">
-                <template #prepend>
-                    <q-icon name="description" :color="simpleNavigation.toDoc ? 'primary' : 'grey-6'" />
-                </template>
-                <template #append>
-                    <q-spinner v-if="loading && activeDocType === 'target'" color="primary" size="xs" />
-                    <q-icon v-else name="search" color="grey-6" />
-                </template>
-            </q-input>
+            <div class="cursor-pointer" @click="openDocDialog('target')">
+                <q-input :model-value="simpleNavigation.toDoc" :label="$t('managers.crossNavigationManagement.targetDoc')" dense outlined readonly class="cursor-pointer" :placeholder="$t('managers.crossNavigationManagement.noDocSelected')">
+                    <template #prepend>
+                        <q-icon name="description" :color="simpleNavigation.toDoc ? 'primary' : 'grey-6'" />
+                    </template>
+                    <template #append>
+                        <q-spinner v-if="loading && activeDocType === 'target'" color="primary" size="xs" />
+                        <q-icon v-else name="search" color="grey-6" />
+                    </template>
+                </q-input>
+            </div>
         </div>
 
         <CrossNavigationManagementDocDialog :dialog-visible="dialogVisible" :selected-doc="activeDocId" @close="dialogVisible = false" @apply="handleDocApply" />

@@ -455,6 +455,7 @@
             "uploadSuccess": "Item was uploaded successfully",
             "warning": "Warning"
         },
+        "toggle": "Show / hide list",
         "top": "top",
         "tour": {
             "progress": "Step {current} of {total}"
@@ -3374,7 +3375,10 @@
             "incompatibleTypesMessage": "{originParam} parameter's type not compatible with type of parameter {targetParam}",
             "input": "Input",
             "modality": "Modality",
+            "newNavigation": "New cross navigation",
+            "noDocSelected": "Click to select a document",
             "normal": "Normal",
+            "notLinked": "Not linked",
             "originDoc": "Origin doc",
             "output": "Output",
             "popUp": "Pop-up",
