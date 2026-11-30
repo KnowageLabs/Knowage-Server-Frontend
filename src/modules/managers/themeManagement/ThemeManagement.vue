@@ -20,8 +20,8 @@
             <ThemeManagementExamples v-else :properties="selectedTheme.config"></ThemeManagementExamples>
         </div>
 
-        <div v-if="selectedTheme.themeName" class="kn-list--column kn-page p-col-12 p-sm-4 p-md-3 p-p-0 theme-settings-panel">
-            <Toolbar class="kn-toolbar kn-toolbar--secondary">
+        <div v-if="selectedTheme.themeName || user.isSuperadmin" class="kn-list--column kn-page p-col-12 p-sm-4 p-md-3 p-p-0 theme-settings-panel">
+            <Toolbar v-if="selectedTheme.themeName" class="kn-toolbar kn-toolbar--secondary">
                 <template #start>
                     {{ themeToSend.themeName }}
                 </template>
@@ -30,13 +30,13 @@
                     <Button icon="pi pi-save" class="p-button-text p-button-rounded p-button-plain" data-test="save-button" @click="handleSave" :title="$t('managers.themeManagement.save')" />
                 </template>
             </Toolbar>
-            <div class="theme-settings-header p-p-3">
+            <div v-if="selectedTheme.themeName" class="theme-settings-header p-p-3">
                 <q-input v-model="themeToSend.themeName" class="kn-flex" dense outlined square hide-bottom-space :label="$t('common.name')" />
                 <div class="theme-active-switch">
                     <q-toggle v-model="themeToSend.active" dense :label="$t('common.active')" />
                 </div>
             </div>
-            <Divider class="p-my-0" />
+            <Divider v-if="selectedTheme.themeName" class="p-my-0" />
             <div class="theme-settings-search p-px-3 p-pt-3">
                 <q-input v-model="settingsSearch" class="kn-width-full" dense outlined square clearable hide-bottom-space type="search" :placeholder="$t('common.search')" @clear="clearSettingsSearch">
                     <template #prepend>
@@ -45,8 +45,17 @@
                 </q-input>
             </div>
             <div class="theme-settings-content p-p-3 kn-page-content">
-                <template v-for="(value, key) in filteredThemeSettings" :key="key">
-                    <section class="theme-settings-section">
+                <template v-for="(value, key) in sortedThemeSettings" :key="key">
+                    <section v-if="key === 'birt'" class="theme-settings-section" data-test="birt-accordion">
+                        <button class="theme-settings-section-header" type="button" :aria-expanded="isSettingsSectionExpanded('birt')" aria-controls="theme-settings-birt" @click="toggleSettingsSection('birt')">
+                            <q-icon :name="isSettingsSectionExpanded('birt') ? 'remove' : 'add'" size="16px" />
+                            <span>{{ value.label }}</span>
+                        </button>
+                        <div v-if="isSettingsSectionExpanded('birt')" id="theme-settings-birt" class="theme-settings-section-content">
+                            <BirtFontManagement />
+                        </div>
+                    </section>
+                    <section v-else class="theme-settings-section">
                         <button class="theme-settings-section-header" type="button" :aria-expanded="isSettingsSectionExpanded(key)" @click="toggleSettingsSection(key)">
                             <q-icon :name="isSettingsSectionExpanded(key) ? 'remove' : 'add'" size="16px" />
                             <span>{{ value.label }} ({{ value.properties.length }})</span>
@@ -98,6 +107,7 @@ import { defineComponent } from 'vue'
 import FabButton from '@/components/UI/KnFabButton.vue'
 import ThemeManagementDescriptor from '@/modules/managers/themeManagement/ThemeManagementDescriptor.json'
 import ThemeManagementExamples from '@/modules/managers/themeManagement/ThemeManagementExamples.vue'
+import BirtFontManagement from './BirtFontManagement.vue'
 import themeHelper from '@/helpers/themeHelper/themeHelper'
 import KnInputFile from '@/components/UI/KnInputFile.vue'
 import { downloadDirect } from '@/helpers/commons/fileHelper'
@@ -133,7 +143,7 @@ interface IThemeHelper {
 
 export default defineComponent({
     name: 'theme-management',
-    components: { Divider, FabButton, Menu, KnHint, KnInputFile, KnListBox, ThemeManagementExamples, KnIconPicker, QIcon, QInput, QToggle },
+    components: { Divider, FabButton, Menu, KnHint, KnInputFile, KnListBox, ThemeManagementExamples, BirtFontManagement, KnIconPicker, QIcon, QInput, QToggle },
     data() {
         return {
             descriptor: ThemeManagementDescriptor,
@@ -170,8 +180,9 @@ export default defineComponent({
         ]
     },
     computed: {
-        ...mapState(mainStore, ['defaultTheme']),
+        ...mapState(mainStore, ['defaultTheme', 'user']),
         filteredThemeSettings(): Record<string, IThemeSettingsSection> {
+            if (!this.selectedTheme.themeName) return {}
             const searchTerm = this.settingsSearch.trim().toLocaleLowerCase()
 
             if (!searchTerm) return this.themeHelper.descriptor
@@ -184,14 +195,25 @@ export default defineComponent({
                 return sections
             }, {} as Record<string, IThemeSettingsSection>)
         },
+        showBirtSettings(): boolean {
+            return !!this.user.isSuperadmin && this.$t('managers.themeManagement.birt.title').toLocaleLowerCase().includes(this.settingsSearch.trim().toLocaleLowerCase())
+        },
+        sortedThemeSettings(): Record<string, IThemeSettingsSection> {
+            const sections = { ...this.filteredThemeSettings }
+            if (this.showBirtSettings) sections.birt = { label: this.$t('managers.themeManagement.birt.title'), properties: [] }
+            return Object.fromEntries(Object.entries(sections).sort(([, left], [, right]) => left.label.localeCompare(right.label, undefined, { sensitivity: 'base' })))
+        },
         hasThemeSettings(): boolean {
-            return Object.keys(this.filteredThemeSettings).length > 0
+            return Object.keys(this.sortedThemeSettings).length > 0
         }
     },
     watch: {
         settingsSearch(value: string) {
             this.expandedSettings = {}
-            if (value.trim()) Object.keys(this.filteredThemeSettings).forEach((key) => (this.expandedSettings[key] = true))
+            if (value.trim()) {
+                Object.keys(this.filteredThemeSettings).forEach((key) => (this.expandedSettings[key] = true))
+                if (this.showBirtSettings) this.expandedSettings.birt = true
+            }
         }
     },
     methods: {
