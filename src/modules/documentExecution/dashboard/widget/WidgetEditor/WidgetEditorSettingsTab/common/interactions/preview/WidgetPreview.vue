@@ -56,7 +56,16 @@
                 <Checkbox v-model="previewModel.directDownload" :binary="true" :disabled="previewDisabled" />
             </div>
         </div>
+        <div class="p-col-12 p-px-2">
+            <label class="kn-material-input-label">{{ $t('dashboard.generalSettings.menuWidgets.exportFileName') }}</label>
+            <InputText v-model="previewModel.exportFileName" class="kn-material-input p-d-block p-w-full" :disabled="previewDisabled" />
+            <small class="p-d-block">{{ $t('dashboard.widgetEditor.interactions.previewExportFileNameHint', { driver: '$P{driver}', variable: '$V{variable}' }) }}</small>
+            <div v-if="availableExportPlaceholders.length" class="p-mt-2">
+                <Button v-for="option in availableExportPlaceholders" :key="option.placeholder" :label="option.placeholder" :title="option.label" class="p-button-outlined p-button-sm p-mr-2 p-mb-2" :disabled="previewDisabled" @click="appendExportPlaceholder(option.placeholder)" />
+            </div>
+        </div>
         <div v-if="previewModel.parameters.length > 0" class="p-col-12 p-p-2">
+            <small class="p-d-block p-mb-2">{{ $t('dashboard.widgetEditor.interactions.previewParametersHint') }}</small>
             <TableWidgetPreviewParameterList class="kn-flex p-mr-2" :widget-model="widgetModel" :prop-parameters="previewModel.parameters" :selected-datasets-columns-map="selectedDatasetColumnNameMap" :dashboard-id="dashboardId" :disabled="previewDisabled" @change="onParametersChanged"></TableWidgetPreviewParameterList>
         </div>
     </div>
@@ -74,6 +83,8 @@ import Dropdown from 'primevue/dropdown'
 import TableWidgetPreviewParameterList from './WidgetPreviewParameterList.vue'
 import WidgetEditorStyleToolbar from '../../styleToolbar/WidgetEditorStyleToolbar.vue'
 import InputSwitch from 'primevue/inputswitch'
+import InputText from 'primevue/inputtext'
+import { getDashboardParameterPlaceholderOptions, getDashboardVariablePlaceholderOptions } from '../../../../../../helpers/DashboardPlaceholderHelper'
 
 export default defineComponent({
     name: 'table-widget-preview',
@@ -82,6 +93,7 @@ export default defineComponent({
         Dropdown,
         TableWidgetPreviewParameterList,
         WidgetEditorStyleToolbar,
+        InputText,
         InputSwitch
     },
     props: {
@@ -112,6 +124,9 @@ export default defineComponent({
         },
         widgetType() {
             return this.widgetModel?.type
+        },
+        availableExportPlaceholders() {
+            return [...getDashboardParameterPlaceholderOptions(this.dashboardModel?.drivers ?? []), ...getDashboardVariablePlaceholderOptions(this.dashboardModel?.configuration?.variables ?? [])]
         }
     },
     watch: {
@@ -144,6 +159,12 @@ export default defineComponent({
         },
         loadPreviewModel() {
             if (this.widgetModel?.settings?.interactions?.preview) this.previewModel = this.widgetModel.settings.interactions.preview
+        },
+        appendExportPlaceholder(placeholder: string) {
+            if (!this.previewModel) return
+            const currentValue = this.previewModel.exportFileName ?? ''
+            const separator = currentValue && !/\s$/.test(currentValue) ? ' ' : ''
+            this.previewModel.exportFileName = `${currentValue}${separator}${placeholder}`
         },
         loadDashboardModel() {
             this.dashboardModel = this.store.getDashboard(this.dashboardId)
