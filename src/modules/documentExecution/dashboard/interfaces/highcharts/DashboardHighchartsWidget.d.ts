@@ -43,6 +43,8 @@ export interface ISerieAccessibilitySetting {
 
 export interface IHighchartsSeriesSetting {
     seriesSettings: IHighchartsSeriesLabelsSetting[]
+    treemapLabelMode?: 'tiles' | 'headers' | 'badges' | 'groups'
+    treemapLayoutAlgorithm?: 'squarified' | 'strip' | 'stripes' | 'sliceAndDice'
     conditionalStyles?: any
     aliases: { column: IWidgetColumn | null; alias: string }[]
     showMeasureToggle?: boolean

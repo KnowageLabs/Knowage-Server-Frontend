@@ -1,4 +1,19 @@
 {
+  "treemapLabels": {
+    "layout": "Layout treemap",
+    "tiles": "Intestazioni dei gruppi ed etichette interne",
+    "headers": "Solo intestazioni dei gruppi",
+    "groups": "Nomi dei gruppi in alto a sinistra",
+    "badges": "Nomi dei gruppi centrati su sfondo scuro",
+    "algorithm": "Disposizione dei riquadri",
+    "algorithms": {
+      "auto": "Predefinita del layout",
+      "squarified": "Riquadri bilanciati (Squarified)",
+      "strip": "Fasce bilanciate (Strip)",
+      "stripes": "Fasce parallele (Stripes)",
+      "sliceAndDice": "Suddivisioni alternate (Slice and dice)"
+    }
+  },
   "account": {
     "confirmDelete": "Sei sicuro di voler eliminare questo account? Perderai tutti i tuoi permessi ed uscirai dall'applicazione",
     "error": {

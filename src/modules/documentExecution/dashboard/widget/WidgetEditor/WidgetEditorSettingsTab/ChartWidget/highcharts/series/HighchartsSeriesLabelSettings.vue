@@ -1,5 +1,29 @@
 <template>
     <div v-if="model" class="q-px-md q-pb-sm">
+        <q-select
+            v-if="model.chart.type === 'treemap'"
+            :model-value="treemapLabelMode"
+            :options="treemapLabelModes"
+            :label="$t('treemapLabels.layout')"
+            class="q-mb-sm"
+            emit-value
+            map-options
+            outlined
+            dense
+            @update:model-value="onTreemapLabelModeChanged"
+        />
+        <q-select
+            v-if="model.chart.type === 'treemap'"
+            :model-value="widgetModel.settings.series.treemapLayoutAlgorithm ?? 'auto'"
+            :options="treemapLayoutAlgorithms"
+            :label="$t('treemapLabels.algorithm')"
+            class="q-mb-sm"
+            emit-value
+            map-options
+            outlined
+            dense
+            @update:model-value="onTreemapLayoutAlgorithmChanged"
+        />
         <div v-for="(serieSetting, index) in seriesSettings" :key="index" class="column-type-row row no-wrap q-mb-sm">
             <div class="kn-action-handle kn-action-handle-disabled"></div>
             <div class="col q-pa-sm">
@@ -84,7 +108,7 @@
 import { defineComponent, PropType } from 'vue'
 import { IWidget, IWidgetColumn, IWidgetStyleToolbarModel } from '../../../../../../Dashboard'
 import { emitter } from '@/modules/documentExecution/dashboard/DashboardHelpers'
-import { IHighchartsChartModel, IHighchartsSeriesLabelsSetting } from '@/modules/documentExecution/dashboard/interfaces/highcharts/DashboardHighchartsWidget'
+import { IHighchartsChartModel, IHighchartsSeriesLabelsSetting, IHighchartsSeriesSetting } from '@/modules/documentExecution/dashboard/interfaces/highcharts/DashboardHighchartsWidget'
 import { getTranslatedLabel } from '@/helpers/commons/dropdownHelper'
 import descriptor from '../HighchartsWidgetSettingsDescriptor.json'
 import HighchartsSeriesMultiselect from '../common/HighchartsSeriesMultiselect.vue'
@@ -92,6 +116,7 @@ import WidgetEditorStyleToolbar from '../../../common/styleToolbar/WidgetEditorS
 import HighchartsGaugeSerieAdvancedSettings from './HighchartsGaugeSerieAdvancedSettings.vue'
 import * as highchartsDefaultValues from '../../../../helpers/chartWidget/highcharts/HighchartsDefaultValues'
 import WidgetEditorColorPicker from '../../../common/WidgetEditorColorPicker.vue'
+import { getTreemapLabelMode } from '@/modules/documentExecution/dashboard/widget/ChartWidget/Highcharts/HighchartsTreemapHelpers'
 
 export default defineComponent({
     name: 'hihgcharts-series-label-settings',
@@ -121,6 +146,15 @@ export default defineComponent({
         }
     },
     computed: {
+        treemapLabelMode() {
+            return getTreemapLabelMode(this.widgetModel.settings.series.treemapLabelMode)
+        },
+        treemapLabelModes() {
+            return ['tiles', 'headers', 'badges', 'groups'].map((value) => ({ value, label: this.$t(`treemapLabels.${value}`) }))
+        },
+        treemapLayoutAlgorithms() {
+            return ['auto', 'squarified', 'strip', 'stripes', 'sliceAndDice'].map((value) => ({ value, label: this.$t(`treemapLabels.algorithms.${value}`) }))
+        },
         allSeriesOptionEnabled() {
             return this.model && !['pie', 'solidgauge', 'sunburst', 'treemap', 'dependencywheel', 'sankey', 'pictorial', 'funnel', 'dumbbell', 'streamgraph', 'packedbubble', 'waterfall', 'scatter'].includes(this.model.chart.type)
         },
@@ -173,6 +207,15 @@ export default defineComponent({
         this.removeEventListeners()
     },
     methods: {
+        onTreemapLabelModeChanged(value: NonNullable<IHighchartsSeriesSetting['treemapLabelMode']>) {
+            this.widgetModel.settings.series.treemapLabelMode = value
+            this.modelChanged()
+        },
+        onTreemapLayoutAlgorithmChanged(value: IHighchartsSeriesSetting['treemapLayoutAlgorithm'] | 'auto') {
+            if (value === 'auto') delete this.widgetModel.settings.series.treemapLayoutAlgorithm
+            else this.widgetModel.settings.series.treemapLayoutAlgorithm = value
+            this.modelChanged()
+        },
         loadWidgetModel() {
             this.widgetModel = this.propWidgetModel
         },
