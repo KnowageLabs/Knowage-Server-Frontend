@@ -279,10 +279,12 @@ export default defineComponent({
                         this.afterSaveOrUpdate(response, isNewUser)
                     })
                     .catch((error) => {
-                        this.setError({
-                            title: error.title,
-                            msg: error.msg
-                        })
+                        if (error.title || error.msg) {
+                            this.setError({
+                                title: error.title,
+                                msg: error.msg
+                            })
+                        }
                     })
                     .finally(() => {
                         this.loading = false
@@ -322,10 +324,12 @@ export default defineComponent({
                             })
                         })
                         .catch((error) => {
-                            this.setError({
-                                title: error.title,
-                                msg: error.msg
-                            })
+                            if (error.title || error.msg) {
+                                    this.setError({
+                                        title: error.title,
+                                        msg: error.msg
+                                    })
+                                }
                         })
                         .finally(() => {
                             this.viewMode = 'hint'
