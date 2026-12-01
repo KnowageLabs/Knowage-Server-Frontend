@@ -51,7 +51,6 @@ export default defineComponent({
     emits: ['update:visibility'],
     data() {
         return {
-            columnDefs: {},
             downloadsList: new Array<Download>(),
             gridOptions: {}
         }
@@ -63,7 +62,40 @@ export default defineComponent({
     },
     beforeMount() {
         this.gridOptions = { headerHeight: 30 }
-        this.columnDefs = [
+      /*  this.columnDefs = [
+            {
+                align: 'left',
+                field: 'filename',
+                headerStyle: 'text-transform:capitalize',
+                label: this.$t('downloadsDialog.columns.fileName'),
+                name: 'filename',
+                sortable: true
+            },
+            {
+                field: 'startDate',
+                headerStyle: 'text-transform:capitalize',
+                label: this.$t('downloadsDialog.columns.creationDate'),
+                name: 'startDate',
+                sortable: true,
+                format: (val) => this.getDate(val)
+            },
+            {
+                name: 'download'
+            }
+        ] */
+    },
+    mounted() {
+        this.getDownloads()
+    },
+computed: {
+    ...mapState(mainStore, {
+        configurations: 'configurations'
+    }),
+    showRefresh() {
+        return this.configurations['KNOWAGE.DOWNLOAD.MANUAL_REFRESH']
+    },
+    columnDefs() {
+        return [
             {
                 align: 'left',
                 field: 'filename',
@@ -84,18 +116,8 @@ export default defineComponent({
                 name: 'download'
             }
         ]
-    },
-    mounted() {
-        this.getDownloads()
-    },
-    computed: {
-        ...mapState(mainStore, {
-            configurations: 'configurations'
-        }),
-        showRefresh() {
-            return this.configurations['KNOWAGE.DOWNLOAD.MANUAL_REFRESH']
-        }
-    },
+    }
+},
     methods: {
         ...mapActions(mainStore, ['updateAlreadyDownloadedFiles', 'setDownloads']),
         closeDialog() {
