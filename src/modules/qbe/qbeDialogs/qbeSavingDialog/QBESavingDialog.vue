@@ -90,6 +90,7 @@ export default defineComponent({
         },
         async getDomainData() {
             await this.getDomainByType('DS_SCOPE').then((response: AxiosResponse<any>) => (this.scopeTypes = response.data))
+            this.setEndUserScope()
             await this.getDomainByType('DATASET_CATEGORY').then((response: AxiosResponse<any>) => (this.categoryTypes = response.data))
         },
 
@@ -233,6 +234,7 @@ export default defineComponent({
         setEndUserScope() {
             if (this.selectedDataset && !this.selectedDataset.id && !(this.store.$state as any).user.functionalities.includes(UserFunctionalitiesConstants.QBE_ADVANCED_SAVING)) {
                 const userScope = this.scopeTypes.find((scope) => scope.VALUE_CD === 'USER')
+                if (!userScope) return
                 this.selectedDataset.scopeCd = userScope.VALUE_CD
                 this.selectedDataset.scopeId = userScope.VALUE_ID
             }
