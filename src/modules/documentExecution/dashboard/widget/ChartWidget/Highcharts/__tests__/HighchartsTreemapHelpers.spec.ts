@@ -15,6 +15,23 @@ const createSeries = (width: number, height: number, fontSize = '13px') => ({
 })
 
 describe('treemap label layout', () => {
+    it('distinguishes parent labels from leaves without overriding explicit font weights', () => {
+        const series = createSeries(200, 80)
+        series.points[0].node.isLeaf = false
+        fitTreemapDataLabels(series)
+        expect(series.points[0].dlOptions.style.fontWeight).toBe('bold')
+
+        series.points[0].node.isLeaf = true
+        series.points[0].dlOptions = { enabled: true, style: {} }
+        fitTreemapDataLabels(series)
+        expect(series.points[0].dlOptions.style.fontWeight).toBe('normal')
+
+        series.points[0].node.isLeaf = false
+        series.points[0].dlOptions = { enabled: true, style: { fontWeight: 'normal' } }
+        fitTreemapDataLabels(series)
+        expect(series.points[0].dlOptions.style.fontWeight).toBe('normal')
+    })
+
     it('allows three-line labels in compact layouts and restores their line budget after resizing', () => {
         const series = createSeries(80, 90)
         ;(series.options.dataLabels.style as any).lineClamp = 3

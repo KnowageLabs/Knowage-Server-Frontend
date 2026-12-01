@@ -3,7 +3,6 @@ import { IVariable, IWidget } from '@/modules/documentExecution/dashboard/Dashbo
 import { updateTreemapChartModel } from './updater/KnowageHighchartsTreemapChartUpdater'
 import deepcopy from 'deepcopy'
 import { createHierarchyFromData, createTreeSeriesStructureFromHierarchy, getAllColumnsOfSpecificTypeFromDataResponse } from './helpers/setData/HighchartsSetDataHelpers'
-import { updateSeriesLabelSettingsWhenOnlySingleSerieIsAvailable } from './helpers/dataLabels/HighchartsDataLabelsHelpers'
 import * as highchartsDefaultValues from '../../../WidgetEditor/helpers/chartWidget/highcharts/HighchartsDefaultValues'
 import { getTreemapLabelMode } from '../../Highcharts/HighchartsTreemapHelpers'
 
@@ -146,43 +145,46 @@ export class KnowageHighchartsTreemapChart extends KnowageHighcharts {
     updateSeriesLabelSettings(widgetModel: IWidget) {
         const settings = widgetModel.settings?.series
         const mode = getTreemapLabelMode(settings?.treemapLabelMode)
-        const enabled = settings?.seriesSettings?.[0]?.label.enabled !== false
+        const label = settings?.seriesSettings?.[0]?.label
+        const enabled = label?.enabled !== false
         const headers = mode === 'tiles' || mode === 'headers'
         this.model.series.forEach((serie: any) => {
             const defaults = this.createSerieElement({ column: { columnName: serie.name } }, false)
+            const style = {
+                ...defaults.dataLabels.style,
+                fontFamily: label?.style?.fontFamily || '',
+                fontSize: label?.style?.fontSize || defaults.dataLabels.style.fontSize,
+                fontWeight: label?.style?.fontWeight || ''
+            }
+            defaults.dataLabels.style = style
+            // Configure detached series/level options without touching reactive point data.
+            defaults.levels.forEach((level: any) => {
+                const isGroup = level.level === 1
+                const isHeader = headers && isGroup
+                level.dataLabels = {
+                    ...level.dataLabels,
+                    enabled: enabled && (isGroup || (mode === 'tiles' && level.level === 2)),
+                    headers: isHeader,
+                    align: mode === 'groups' ? 'left' : 'center',
+                    verticalAlign: mode === 'groups' ? 'top' : 'middle',
+                    inside: true,
+                    padding: isGroup && mode === 'groups' ? 12 : 6,
+                    backgroundColor: label?.backgroundColor || (isHeader ? '#dce6f1' : isGroup && mode === 'badges' ? 'rgba(0,0,0,0.65)' : 'transparent'),
+                    borderRadius: mode === 'badges' ? 3 : 0,
+                    style: {
+                        ...style,
+                        fontWeight: label?.style?.fontWeight || (isGroup ? 'bold' : ''),
+                        whiteSpace: isHeader ? 'nowrap' : 'normal',
+                        lineClamp: isHeader ? 1 : 3
+                    }
+                }
+            })
             serie.dataLabels = defaults.dataLabels
             serie.levels = defaults.levels
             serie.groupPadding = defaults.groupPadding
             serie.borderWidth = defaults.borderWidth
             serie.borderColor = defaults.borderColor
             serie.layoutAlgorithm = settings?.treemapLayoutAlgorithm ?? (headers ? 'strip' : 'squarified')
-            serie.data.forEach((point: any) => delete point.dataLabels)
-        })
-        updateSeriesLabelSettingsWhenOnlySingleSerieIsAvailable(this.model, widgetModel)
-        this.model.series.forEach((serie: any) => {
-            serie.dataLabels.enabled = false
-            serie.levels.forEach((level: any) => {
-                const isGroup = level.level === 1
-                level.dataLabels = {
-                    ...level.dataLabels,
-                    enabled: enabled && (isGroup || (mode === 'tiles' && level.level === 2)),
-                    headers: headers && isGroup,
-                    align: mode === 'groups' ? 'left' : 'center',
-                    verticalAlign: mode === 'groups' ? 'top' : 'middle',
-                    inside: true,
-                    padding: isGroup && mode === 'groups' ? 12 : 6,
-                    backgroundColor: isGroup && headers ? '#dce6f1' : isGroup && mode === 'badges' ? 'rgba(0,0,0,0.65)' : 'transparent',
-                    borderRadius: mode === 'badges' ? 3 : 0
-                }
-            })
-            serie.data.forEach((point: any) => {
-                if (!point.dataLabels) return
-                // Let relative levels control labels after native tree traversal.
-                for (const property of ['enabled', 'headers', 'align', 'distance', 'padding']) delete point.dataLabels[property]
-                if (!point.dataLabels.backgroundColor) delete point.dataLabels.backgroundColor
-                delete point.dataLabels.style.whiteSpace
-                delete point.dataLabels.style.lineClamp
-            })
         })
     }
 }
