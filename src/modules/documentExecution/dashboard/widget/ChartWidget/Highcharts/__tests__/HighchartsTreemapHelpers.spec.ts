@@ -15,6 +15,26 @@ const createSeries = (width: number, height: number, fontSize = '13px') => ({
 })
 
 describe('treemap label layout', () => {
+    it('allows three-line labels in compact layouts and restores their line budget after resizing', () => {
+        const series = createSeries(80, 90)
+        ;(series.options.dataLabels.style as any).lineClamp = 3
+        fitTreemapDataLabels(series)
+        expect(series.points[0].dlOptions.style).toMatchObject({ lineClamp: 3, whiteSpace: 'normal' })
+
+        series.points[0].shapeArgs.height = 30
+        fitTreemapDataLabels(series)
+        expect(series.points[0].dlOptions.style.lineClamp).toBe(1)
+
+        series.points[0].shapeArgs.height = 90
+        fitTreemapDataLabels(series)
+        expect(series.points[0].dlOptions.style.lineClamp).toBe(3)
+
+        series.points[0].node.isLeaf = false
+        series.points[0].dlOptions.headers = true
+        fitTreemapDataLabels(series)
+        expect(series.points[0].dlOptions.style).toMatchObject({ lineClamp: 1, whiteSpace: 'nowrap' })
+    })
+
     it('uses only one line in a short tile and two when there is enough room', () => {
         const series = createSeries(120, 30)
         fitTreemapDataLabels(series)

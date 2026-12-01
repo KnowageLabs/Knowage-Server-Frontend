@@ -1,4 +1,19 @@
 {
+    "treemapLabels": {
+        "layout": "Treemap layout",
+        "tiles": "Group headers and tile labels",
+        "headers": "Group headers only",
+        "groups": "Group names at the top left",
+        "badges": "Centered group names on a dark background",
+        "algorithm": "Tile arrangement",
+        "algorithms": {
+            "auto": "Layout default",
+            "squarified": "Squarified",
+            "strip": "Strip",
+            "stripes": "Stripes",
+            "sliceAndDice": "Slice and dice"
+        }
+    },
     "common": {
         "active": "Aktívny",
         "add": "Pridať",

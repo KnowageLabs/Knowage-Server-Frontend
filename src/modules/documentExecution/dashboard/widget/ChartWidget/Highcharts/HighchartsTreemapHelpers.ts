@@ -1,3 +1,9 @@
+import { IHighchartsSeriesSetting } from '@/modules/documentExecution/dashboard/interfaces/highcharts/DashboardHighchartsWidget'
+
+export const getTreemapLabelMode = (mode?: string): NonNullable<IHighchartsSeriesSetting['treemapLabelMode']> => {
+    return mode === 'headers' || mode === 'badges' || mode === 'groups' ? mode : 'tiles'
+}
+
 export const fitTreemapDataLabels = (series: any) => {
     if (series.type !== 'treemap') return
 
@@ -17,7 +23,8 @@ export const fitTreemapDataLabels = (series: any) => {
         const width = Math.max(0, point.shapeArgs.width - left - right)
         const height = Math.max(0, point.shapeArgs.height - top - bottom)
         const lineHeight = series.chart.renderer.fontMetrics(Number.parseFloat(style.fontSize) || 13).h
-        const lines = Math.min(isHeader ? 1 : 2, Math.floor(height / lineHeight))
+        const maxLines = Number.parseInt(String(point.options?.dataLabels?.style?.lineClamp ?? seriesLabels?.style?.lineClamp), 10) || 2
+        const lines = Math.min(isHeader ? 1 : maxLines, Math.floor(height / lineHeight))
 
         options.style = {
             ...style,

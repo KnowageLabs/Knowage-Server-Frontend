@@ -5,6 +5,7 @@ import deepcopy from 'deepcopy'
 import { createHierarchyFromData, createTreeSeriesStructureFromHierarchy, getAllColumnsOfSpecificTypeFromDataResponse } from './helpers/setData/HighchartsSetDataHelpers'
 import { updateSeriesLabelSettingsWhenOnlySingleSerieIsAvailable } from './helpers/dataLabels/HighchartsDataLabelsHelpers'
 import * as highchartsDefaultValues from '../../../WidgetEditor/helpers/chartWidget/highcharts/HighchartsDefaultValues'
+import { getTreemapLabelMode } from '../../Highcharts/HighchartsTreemapHelpers'
 
 export class KnowageHighchartsTreemapChart extends KnowageHighcharts {
     constructor(model: any) {
@@ -72,14 +73,14 @@ export class KnowageHighchartsTreemapChart extends KnowageHighcharts {
             name: measureColumn.column.columnName,
             data: [] as any[],
             type: 'treemap',
-            layoutAlgorithm: 'squarified',
+            layoutAlgorithm: 'strip',
             allowDrillToNode: !interactionsEnabled && allowTraversingTree,
             allowTraversingTree,
             levelIsConstant: false,
             alternateStartingDirection: true,
-            borderColor: '#ffffff',
-            borderWidth: 1,
-            groupPadding: 3,
+            borderColor: 'rgba(255,255,255,0.5)',
+            borderWidth: 2,
+            groupPadding: 0,
             showInLegend: false,
             animationLimit: 1000,
             dataLabels: {
@@ -94,7 +95,7 @@ export class KnowageHighchartsTreemapChart extends KnowageHighcharts {
                     textOutline: 'none',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'normal',
-                    lineClamp: 2
+                    lineClamp: 3
                 }
             },
             levels: [
@@ -104,7 +105,8 @@ export class KnowageHighchartsTreemapChart extends KnowageHighcharts {
                         enabled: true,
                         headers: true,
                         format: '{point.name}',
-                        align: 'left',
+                        align: 'center',
+                        backgroundColor: '#dce6f1',
                         padding: 6,
                         style: {
                             color: 'contrast',
@@ -116,25 +118,24 @@ export class KnowageHighchartsTreemapChart extends KnowageHighcharts {
                             lineClamp: 1
                         }
                     },
-                    borderWidth: 2
+                    borderWidth: 4,
+                    borderColor: '#ffffff',
+                    colorByPoint: false
                 },
                 {
                     level: 2,
-                    colorByPoint: true
+                    colorByPoint: false,
+                    dataLabels: { enabled: true, headers: false }
                 },
                 {
                     level: 3,
-                    colorVariation: {
-                        key: 'brightness',
-                        to: 0.5
-                    }
+                    colorByPoint: false,
+                    dataLabels: { enabled: false, headers: false }
                 },
                 {
                     level: 4,
-                    colorVariation: {
-                        key: 'brightness',
-                        to: 0.5
-                    }
+                    colorByPoint: false,
+                    dataLabels: { enabled: false, headers: false }
                 }
             ]
         }
@@ -143,6 +144,45 @@ export class KnowageHighchartsTreemapChart extends KnowageHighcharts {
     }
 
     updateSeriesLabelSettings(widgetModel: IWidget) {
+        const settings = widgetModel.settings?.series
+        const mode = getTreemapLabelMode(settings?.treemapLabelMode)
+        const enabled = settings?.seriesSettings?.[0]?.label.enabled !== false
+        const headers = mode === 'tiles' || mode === 'headers'
+        this.model.series.forEach((serie: any) => {
+            const defaults = this.createSerieElement({ column: { columnName: serie.name } }, false)
+            serie.dataLabels = defaults.dataLabels
+            serie.levels = defaults.levels
+            serie.groupPadding = defaults.groupPadding
+            serie.borderWidth = defaults.borderWidth
+            serie.borderColor = defaults.borderColor
+            serie.layoutAlgorithm = settings?.treemapLayoutAlgorithm ?? (headers ? 'strip' : 'squarified')
+            serie.data.forEach((point: any) => delete point.dataLabels)
+        })
         updateSeriesLabelSettingsWhenOnlySingleSerieIsAvailable(this.model, widgetModel)
+        this.model.series.forEach((serie: any) => {
+            serie.dataLabels.enabled = false
+            serie.levels.forEach((level: any) => {
+                const isGroup = level.level === 1
+                level.dataLabels = {
+                    ...level.dataLabels,
+                    enabled: enabled && (isGroup || (mode === 'tiles' && level.level === 2)),
+                    headers: headers && isGroup,
+                    align: mode === 'groups' ? 'left' : 'center',
+                    verticalAlign: mode === 'groups' ? 'top' : 'middle',
+                    inside: true,
+                    padding: isGroup && mode === 'groups' ? 12 : 6,
+                    backgroundColor: isGroup && headers ? '#dce6f1' : isGroup && mode === 'badges' ? 'rgba(0,0,0,0.65)' : 'transparent',
+                    borderRadius: mode === 'badges' ? 3 : 0
+                }
+            })
+            serie.data.forEach((point: any) => {
+                if (!point.dataLabels) return
+                // Let relative levels control labels after native tree traversal.
+                for (const property of ['enabled', 'headers', 'align', 'distance', 'padding']) delete point.dataLabels[property]
+                if (!point.dataLabels.backgroundColor) delete point.dataLabels.backgroundColor
+                delete point.dataLabels.style.whiteSpace
+                delete point.dataLabels.style.lineClamp
+            })
+        })
     }
 }
