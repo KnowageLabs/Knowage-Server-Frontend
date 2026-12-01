@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { reactive } from 'vue'
 import { KnowageHighchartsTreemapChart } from '../KnowageHighchartsTreemapChart'
 
 const createLabelSettings = (treemapLabelMode?: string, enabled = true, treemapLayoutAlgorithm?: string) =>
@@ -40,14 +41,41 @@ describe('KnowageHighchartsTreemapChart', () => {
         })
         expect(levels[1].dataLabels).toMatchObject({ enabled: mode === 'tiles', headers: false })
         expect(levels.slice(2).every((level) => !level.dataLabels.enabled)).toBe(true)
-        serie.data.forEach((point: any) => {
-            expect(point.dataLabels).not.toHaveProperty('enabled')
-            expect(point.dataLabels).not.toHaveProperty('headers')
-            expect(point.dataLabels).not.toHaveProperty('align')
-            expect(point.dataLabels).not.toHaveProperty('backgroundColor')
-            expect(point.dataLabels.style).toMatchObject({ fontFamily: 'Arial', fontSize: '18px' })
-            expect(point.dataLabels.format).toBe('{point.name}')
+        expect(serie.dataLabels).toMatchObject({
+            format: '{point.name}',
+            style: { fontFamily: 'Arial', fontSize: '18px' }
         })
+        serie.data.forEach((point: any) => {
+            expect(point).not.toHaveProperty('dataLabels')
+        })
+    })
+
+    it.each(['tiles', 'headers', 'badges', 'groups'])('configures %s labels without reading reactive point data', (mode) => {
+        const chart = new KnowageHighchartsTreemapChart(null)
+        const serie = chart.createSerieElement({ column: { columnName: 'Sales' } }, false)
+        const getData = vi.fn(() => [{ id: 'group', name: 'Group' }, { id: 'leaf', parent: 'group', value: 10 }])
+        Object.defineProperty(serie, 'data', { get: getData, configurable: true })
+        chart.model = reactive(chart.model)
+        chart.model.series = [serie]
+
+        chart.updateSeriesLabelSettings(createLabelSettings(mode))
+
+        expect(getData).not.toHaveBeenCalled()
+        expect(chart.model.series[0].dataLabels.style).toMatchObject({ fontFamily: 'Arial', fontSize: '18px' })
+    })
+
+    it.each(['tiles', 'headers', 'badges', 'groups'])('keeps explicit label backgrounds and font weights in %s mode', (mode) => {
+        const chart = new KnowageHighchartsTreemapChart(null)
+        const serie = chart.createSerieElement({ column: { columnName: 'Sales' } }, false)
+        chart.model.series = [serie]
+        const widget = createLabelSettings(mode)
+        widget.settings.series.seriesSettings[0].label.backgroundColor = '#ffffff'
+        widget.settings.series.seriesSettings[0].label.style.fontWeight = 'normal'
+
+        chart.updateSeriesLabelSettings(widget)
+
+        expect(serie.levels[0].dataLabels).toMatchObject({ backgroundColor: '#ffffff', style: { fontWeight: 'normal' } })
+        expect(serie.levels[1].dataLabels).toMatchObject({ backgroundColor: '#ffffff', style: { fontWeight: 'normal' } })
     })
 
     it.each(['tiles', 'headers', 'badges', 'groups'])('removes nested gutters and color variations in %s mode', (mode) => {
@@ -186,13 +214,16 @@ describe('KnowageHighchartsTreemapChart', () => {
             }
         } as any)
 
-        expect(serie.data[0].dataLabels).toMatchObject({
+        expect(serie.levels[0].dataLabels).toMatchObject({
+            headers: true,
+            align: 'center',
             style: { fontSize: '18px', fontFamily: 'Arial', fontWeight: 'bold' }
         })
-        expect(serie.data[1].dataLabels).toMatchObject({
-            style: { fontSize: '18px', fontFamily: 'Arial', fontWeight: 'normal' }
+        expect(serie.levels[1].dataLabels).toMatchObject({
+            headers: false,
+            align: 'center',
+            style: { fontSize: '18px', fontFamily: 'Arial' }
         })
-        expect(serie.levels[0].dataLabels).toMatchObject({ headers: true, align: 'center' })
-        expect(serie.levels[1].dataLabels).toMatchObject({ headers: false, align: 'center' })
+        expect(serie.data.every((point: any) => !point.dataLabels)).toBe(true)
     })
 })

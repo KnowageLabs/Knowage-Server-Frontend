@@ -28,6 +28,7 @@ export const fitTreemapDataLabels = (series: any) => {
 
         options.style = {
             ...style,
+            fontWeight: style.fontWeight || (point.node?.isLeaf ? 'normal' : 'bold'),
             width: `${width}px`,
             whiteSpace: isHeader ? 'nowrap' : 'normal',
             textOverflow: 'ellipsis',
