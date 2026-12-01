@@ -45,7 +45,7 @@
 <script lang="ts">
 import { defineComponent, PropType, nextTick } from 'vue'
 import { emitter } from '@/modules/documentExecution/dashboard/DashboardHelpers'
-import { IDashboardDataset, ISelection, IVariable, IWidget, IWidgetColumn } from '../../../Dashboard'
+import { IDashboardDataset, IDashboardDriver, ISelection, IVariable, IWidget, IWidgetColumn } from '../../../Dashboard'
 import { IHighchartsChartModel } from '../../../interfaces/highcharts/DashboardHighchartsWidget'
 import { mapActions, mapState } from 'pinia'
 import { updateStoreSelections, executeChartCrossNavigation } from '../../interactionsHelpers/InteractionHelper'
@@ -82,6 +82,7 @@ import { getWidgetData } from '../../../DashboardDataProxy'
 import { getColumnAlias } from '../classes/highcharts/helpers/dataLabels/HighchartsDataLabelsHelpers'
 import { getDrilldownDataLabelColor } from './HighchartsDrilldownHelpers'
 import { fitTreemapDataLabels } from './HighchartsTreemapHelpers'
+import { configureTreemapBreadcrumbs, refreshTreemapBreadcrumbs } from './HighchartsBreadcrumbHelpers'
 import { getLocale } from '@/helpers/commons/localeHelper'
 
 export default defineComponent({
@@ -136,6 +137,13 @@ export default defineComponent({
             handler() {
                 this.loadVariables()
                 if (this.highchartsInstance?.series) updateHighchartsSeriesAliases(this.highchartsInstance, this.variables)
+                this.refreshBreadcrumbs()
+            },
+            deep: true
+        },
+        dashboardDrivers: {
+            handler() {
+                this.refreshBreadcrumbs()
             },
             deep: true
         },
@@ -143,6 +151,7 @@ export default defineComponent({
             if (!this.highchartsInstance?.update) return
             updateHighchartsLocale(this.highchartsInstance, getLocale(true))
             this.scheduleDrilldownPresentationNormalization()
+            this.refreshBreadcrumbs()
         },
         dataToShow() {
             // Reset cached data when original data changes
@@ -172,6 +181,9 @@ export default defineComponent({
     computed: {
         ...mapState(store, ['dashboards']),
         ...mapState(mainStore, ['locale']),
+        dashboardDrivers(): IDashboardDriver[] {
+            return this.getDashboardDrivers(this.dashboardId) ?? []
+        },
         panelStyle() {
             return {
                 transform: `translate(${this.panelPosition.x}px, ${this.panelPosition.y}px)`
@@ -231,10 +243,17 @@ export default defineComponent({
         },
         onRefreshChart(widget: any | null = null) {
             if (widget && widget.id !== this.widgetModel.id) return
+            if (widget?.breadcrumbsOnly) {
+                this.refreshBreadcrumbs()
+                return
+            }
             this.chartModel = this.widgetModel.settings.chartModel ? this.widgetModel.settings.chartModel.model : null
             this.loadVariables()
             this.syncMeasureOptions()
             this.updateChartModel()
+        },
+        refreshBreadcrumbs() {
+            refreshTreemapBreadcrumbs(this.highchartsInstance)
         },
         listenOnMouseUp() {
             const originalAddEvent = Highcharts.addEvent
@@ -330,6 +349,7 @@ export default defineComponent({
             modelToRender.chart.backgroundColor = widgetBg?.enabled && widgetBg?.properties?.['background-color'] ? widgetBg.properties['background-color'] : '#ffffff'
             this.applyContrastColors(modelToRender)
             applyAdvancedSettingsToModelForRender(modelToRender, this.widgetModel.settings.advancedSettings, this.widgetModel)
+            configureTreemapBreadcrumbs(modelToRender, this.widgetModel, () => ({ variables: this.variables, drivers: this.dashboardDrivers }))
 
             // Sunburst: per-point dataLabels override series/levels settings in Highcharts.
             // After advanced settings are applied, sync the enabled state down to the root (center) data point.

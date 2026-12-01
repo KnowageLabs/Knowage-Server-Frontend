@@ -1,4 +1,11 @@
 {
+    "treemapBreadcrumbs": {
+        "title": "Breadcrumb",
+        "rootLabel": "Root label",
+        "labelTemplate": "Default label template",
+        "levels": "Overrides by level",
+        "hint": "Use {variable} for variables, {parameter} for parameter URL names, {node} for the node name and {column} for the column label. Empty fields keep the default."
+    },
     "treemapLabels": {
         "layout": "Treemap layout",
         "tiles": "Group headers and tile labels",

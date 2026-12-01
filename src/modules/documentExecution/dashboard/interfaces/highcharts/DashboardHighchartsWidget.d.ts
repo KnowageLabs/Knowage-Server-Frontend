@@ -22,6 +22,7 @@ export interface IDrillOrderItem {
 }
 
 export interface IHighchartsWidgetConfiguration {
+    breadcrumbs?: IHighchartsBreadcrumbSettings
     datetypeSettings?: any
     splitting?: any
     grouping?: any
@@ -30,6 +31,12 @@ export interface IHighchartsWidgetConfiguration {
     axisLines?: any
     categoryThreshold?: ICategoryThreshold
     exports: IWidgetExports
+}
+
+export interface IHighchartsBreadcrumbSettings {
+    rootLabel: string
+    labelTemplate: string
+    levelLabels: { columnName: string; label: string }[]
 }
 
 export interface IHighchartsWidgetAccessibility {
@@ -111,6 +118,7 @@ export interface IHighchartsChartModel {
     accessibility: IHighchartsAccessibilitySettings
     series: any[]
     plotOptions: {
+        treemap?: any
         bubble?: any
         pie?: any
         gauge?: any

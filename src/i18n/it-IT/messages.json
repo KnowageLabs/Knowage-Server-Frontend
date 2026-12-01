@@ -1,4 +1,11 @@
 {
+  "treemapBreadcrumbs": {
+    "title": "Breadcrumb",
+    "rootLabel": "Etichetta iniziale",
+    "labelTemplate": "Formato predefinito delle etichette",
+    "levels": "Personalizzazione per livello",
+    "hint": "Usa {variable} per le variabili, {parameter} per i nomi URL dei parametri, {node} per il nome del nodo e {column} per l'etichetta della colonna. I campi vuoti mantengono il valore predefinito."
+  },
   "treemapLabels": {
     "layout": "Layout treemap",
     "tiles": "Intestazioni dei gruppi ed etichette interne",

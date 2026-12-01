@@ -24,6 +24,7 @@
                         <HighchartsActivityGaugeTooltipSettings v-else-if="accordion.type === 'ActivityGaugeTooltip'" :widget-model="widgetModel"></HighchartsActivityGaugeTooltipSettings>
                         <HighchartsSeriesLabelSettings v-else-if="accordion.type === 'SeriesLabel'" :prop-widget-model="widgetModel"></HighchartsSeriesLabelSettings>
                         <HighchartsDrilldownSettings v-else-if="accordion.type === 'Drilldown'" :widget-model="widgetModel"></HighchartsDrilldownSettings>
+                        <HighchartsBreadcrumbSettings v-else-if="accordion.type === 'Breadcrumbs'" :widget-model="widgetModel"></HighchartsBreadcrumbSettings>
                         <HighchartsGaugeGeneralSettings v-else-if="accordion.type === 'GaugeSettings'" :widget-model="widgetModel"></HighchartsGaugeGeneralSettings>
                         <HighchartsGaugeScaleSettings v-else-if="accordion.type === 'ScaleSettings'" :widget-model="widgetModel"></HighchartsGaugeScaleSettings>
                         <HighchartsGaugeTickSettings v-else-if="accordion.type === 'TickSettings'" :widget-model="widgetModel"></HighchartsGaugeTickSettings>
@@ -115,6 +116,7 @@ import HighchartsActivityGaugeTooltipSettings from '../highcharts/tooltip/Highch
 import HighchartsSeriesLabelSettings from '../highcharts/series/HighchartsSeriesLabelSettings.vue'
 import ChartColorSettings from '../common/ChartColorSettings.vue'
 import HighchartsDrilldownSettings from './interactions/HighchartsDrilldownSettings.vue'
+import HighchartsBreadcrumbSettings from './interactions/HighchartsBreadcrumbSettings.vue'
 import HighchartsGaugeGeneralSettings from './gauge/settings/HighchartsGaugeGeneralSettings.vue'
 import HighchartsGaugeScaleSettings from './gauge/settings/HighchartsGaugeScaleSettings.vue'
 import HighchartsGaugeTickSettings from './gauge/settings/HighchartsGaugeTickSettings.vue'
@@ -170,6 +172,7 @@ export default defineComponent({
         HighchartsSeriesLabelSettings,
         ChartColorSettings,
         HighchartsDrilldownSettings,
+        HighchartsBreadcrumbSettings,
         WidgetSelection,
         HighchartsGaugeGeneralSettings,
         HighchartsGaugeScaleSettings,

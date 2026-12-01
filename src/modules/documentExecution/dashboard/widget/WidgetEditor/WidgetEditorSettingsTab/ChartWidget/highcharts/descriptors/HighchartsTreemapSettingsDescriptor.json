@@ -58,6 +58,10 @@
                 "toggleOnly": true
             },
             {
+                "title": "treemapBreadcrumbs.title",
+                "type": "Breadcrumbs"
+            },
+            {
                 "title": "dashboard.widgetEditor.interactions.selection",
                 "type": "Selection"
             },

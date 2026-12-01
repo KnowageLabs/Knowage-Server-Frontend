@@ -80,6 +80,25 @@ const renderTreemap = (controller: any, allowTraversingTree = true) => {
 describe('treemap interaction choice', () => {
     beforeEach(() => vi.clearAllMocks())
 
+    it('refreshes only breadcrumbs for matching widget settings without rebuilding the chart', () => {
+        const controller = createController()
+        controller.widgetModel.id = 'treemap'
+        controller.refreshBreadcrumbs = vi.fn()
+        controller.loadVariables = vi.fn()
+        controller.syncMeasureOptions = vi.fn()
+        controller.updateChartModel = vi.fn()
+        const refresh = HighchartsContainer.methods!.onRefreshChart
+
+        refresh.call(controller, { id: 'another-widget', breadcrumbsOnly: true })
+        expect(controller.refreshBreadcrumbs).not.toHaveBeenCalled()
+
+        refresh.call(controller, { id: 'treemap', breadcrumbsOnly: true })
+        expect(controller.refreshBreadcrumbs).toHaveBeenCalledOnce()
+        expect(controller.loadVariables).not.toHaveBeenCalled()
+        expect(controller.syncMeasureOptions).not.toHaveBeenCalled()
+        expect(controller.updateChartModel).not.toHaveBeenCalled()
+    })
+
     it('opens the chooser before traversing and runs only the selected interaction', async () => {
         const controller = createController()
         const treemap = renderTreemap(controller)
