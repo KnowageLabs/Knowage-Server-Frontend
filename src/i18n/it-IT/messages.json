@@ -62,6 +62,7 @@
             "python": "python"
         },
         "collapse": "collassa",
+        "column": "Colonna",
         "columns": "Colonne",
         "comment": "commento",
         "confirmPassword": "Conferma Password",
@@ -495,7 +496,7 @@
         "rWidgetError": "Error loading R widget.",
         "saveCockpit": "Save Cockpit",
         "saveCockpitHint": "Please enter a valid name",
-        "selectionsList": "Selections List",
+        "selectionsList": "Lista selezioni",
         "sheet": "Foglio",
         "sheets": {
             "add": "Aggiungi Foglio",

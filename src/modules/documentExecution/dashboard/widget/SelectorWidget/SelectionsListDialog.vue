@@ -34,9 +34,9 @@ export default defineComponent({
             gridOptions: {
                 rowData: [],
                 columnDefs: [
-                    { headerName: 'Dataset', field: 'datasetLabel' },
-                    { headerName: 'Column Name', field: 'columnName' },
-                    { headerName: 'Values', field: 'value' },
+                            { headerName: this.$t('common.dataset'), field: 'datasetLabel' },
+                            { headerName: this.$t('common.column'), field: 'columnName' },
+                            { headerName: this.$t('common.values'), field: 'value' },
                     {
                         headerName: '',
                         cellRenderer: buttonRenderer,
