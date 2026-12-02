@@ -1,6 +1,7 @@
 import mainStore from '@/App.store'
 import axios from 'axios'
 import { computed, onUnmounted, reactive, ref, watch } from 'vue'
+import { resolveAiRequestUrl } from '@/helpers/commons/aiUrlHelper'
 
 export type AiSyncStatus = 'never' | 'inProcess' | 'ok' | 'error'
 export type AiEngineState = 'off' | 'unknown' | 'ok' | 'busy' | 'error'
@@ -17,6 +18,7 @@ const POLLING_MS = 10000
 export function useAiEngineStatus() {
     const store = mainStore()
     const aiUrl = computed<string>(() => store.configurations?.['KNOWAGE.AI.URL'] ?? '')
+    const aiRequestUrl = computed(() => resolveAiRequestUrl(aiUrl.value))
     const enabled = computed(() => !!store.isEnterprise && !!aiUrl.value)
     const reachable = ref<boolean | null>(null)
     const knowledgeBase = reactive<IAiSyncState>({ status: 'never', last: null, error: null })
@@ -42,7 +44,7 @@ export function useAiEngineStatus() {
 
     async function refreshKnowledgeBase() {
         try {
-            const response = await axios.post(aiUrl.value + '/last_update', requestBody())
+            const response = await axios.post(aiRequestUrl.value + '/last_update', requestBody())
             reachable.value = true
             applyStatus(knowledgeBase, response.data, 'lastKBUpdate')
         } catch {
@@ -52,7 +54,7 @@ export function useAiEngineStatus() {
 
     async function refreshBusinessModelSync() {
         try {
-            const response = await axios.post(aiUrl.value + '/bm_sync_status', requestBody())
+            const response = await axios.post(aiRequestUrl.value + '/bm_sync_status', requestBody())
             applyStatus(businessModelSync, response.data, 'lastUpdate')
         } catch {
             // Older engines have no status endpoint: the card keeps its last known state.
@@ -65,7 +67,7 @@ export function useAiEngineStatus() {
         try {
             const folders = await axios.get(import.meta.env.VITE_KNOWAGE_API_CONTEXT + '/api/2.0/resources/folders')
             const aiFolder = folders.data?.root?.[0]?.children?.find((folder: any) => folder.label === 'ai')
-            await axios.post(aiUrl.value + '/load_data', { ...requestBody(), urlExcel: { key: aiFolder?.key ?? '', selectedFilesNames: ['ai.xlsx'] } })
+            await axios.post(aiRequestUrl.value + '/load_data', { ...requestBody(), urlExcel: { key: aiFolder?.key ?? '', selectedFilesNames: ['ai.xlsx'] } })
             await refreshKnowledgeBase()
         } catch (error: any) {
             Object.assign(knowledgeBase, { status: 'error', error: error?.message ?? null })
@@ -75,7 +77,7 @@ export function useAiEngineStatus() {
     async function syncBusinessModels(businessModelIds: number[]) {
         Object.assign(businessModelSync, { status: 'inProcess', error: null })
         try {
-            await axios.post(aiUrl.value + '/register_metadata_knowage', { ...requestBody(), businessModelIds })
+            await axios.post(aiRequestUrl.value + '/register_metadata_knowage', { ...requestBody(), businessModelIds })
             await refreshBusinessModelSync()
         } catch (error: any) {
             Object.assign(businessModelSync, { status: 'error', error: error?.message ?? null })

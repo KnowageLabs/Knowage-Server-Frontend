@@ -17,6 +17,13 @@ const build = {
 
 export default defineConfig((command, mode) => {
     const env = loadEnv(mode, process.cwd())
+    const aiProxy = command.command === 'serve' && env.VITE_AI_PROXY_TARGET ? {
+        '^/knowage-ai(?:/|$)': {
+            target: env.VITE_AI_PROXY_TARGET.replace(/\/+$/, ''),
+            changeOrigin: true,
+            rewrite: (requestPath) => requestPath.replace(/^\/knowage-ai/, '')
+        }
+    } : {}
     return {
         plugins: [
             nodeResolve(),
@@ -217,6 +224,7 @@ export default defineConfig((command, mode) => {
             https: env.VITE_HOST_HTTPS === 'true',
             cors: false,
             proxy: {
+                ...aiProxy,
                 '^/knowagedossierengine/api/': {
                     target: env.VITE_HOST_URL,
                     changeOrigin: true

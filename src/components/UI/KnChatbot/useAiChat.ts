@@ -5,6 +5,7 @@ import type { Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { IChat, IChatArtifactFile, IChatBlock, IChatBlockArtifacts, IChatLink } from './KnChatbot'
 import { getRandomStreamingMessage } from './AiToolsStreamingMessages'
+import { resolveAiRequestUrl } from '@/helpers/commons/aiUrlHelper'
 
 const SIDE_PANEL_WIDTH_KEY = 'chatbot_side_panel_width_v1'
 const SIDE_PANEL_MIN_WIDTH = 260
@@ -53,7 +54,7 @@ export function useAiChat(showAlert: Ref<boolean>, minimizedToCard: Ref<boolean>
     const sessionAttempted = ref(false)
 
     function aiBaseUrl(): string {
-        return store.configurations['KNOWAGE.AI.URL'] ?? ''
+        return resolveAiRequestUrl(store.configurations['KNOWAGE.AI.URL'] ?? '')
     }
 
     function currentUserId(): string {

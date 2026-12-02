@@ -44,6 +44,13 @@
         "title": "Account Management"
     },
     "ai": {
+        "dataset": {
+            "loadError": "Unable to load dataset options. Please retry.",
+            "missingDataSource": "The selected business model has no datasource. The dataset cannot be saved.",
+            "saveAs": "Save as dataset",
+            "saveError": "Unable to save the dataset. Check the fields and query, then retry.",
+            "saved": "Dataset created successfully."
+        },
         "artifactsCount": "{n} artifact | {n} artifacts",
         "dashboardLink": "Dashboard Link",
         "disclaimer": "The virtual assistant generates real-time responses using AI. Please consult other sources if necessary.",
