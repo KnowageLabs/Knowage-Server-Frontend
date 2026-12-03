@@ -44,6 +44,13 @@
     "title": "Gestione account"
   },
   "ai": {
+    "dataset": {
+      "loadError": "Impossibile caricare le opzioni del dataset. Riprova.",
+      "missingDataSource": "Il modello di business selezionato non ha un datasource. Impossibile salvare il dataset.",
+      "saveAs": "Salva come dataset",
+      "saveError": "Impossibile salvare il dataset. Controlla i campi e la query, quindi riprova.",
+      "saved": "Dataset creato correttamente."
+    },
     "disclaimer": "L'assistente virtuale genera risposte in tempo reale con l'IA. Consulta altre fonti, se necessario.",
     "error": "Mi dispiace, al momento non riesco ad aiutarti. Per favore riprova più tardi.",
     "message": {

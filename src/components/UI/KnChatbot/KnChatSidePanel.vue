@@ -39,6 +39,7 @@
                                 <pre v-if="entry.code" class="kn-chat-artifacts__code">{{ entry.code }}</pre>
                                 <img v-else-if="entry.kind === 'png'" :src="entry.file?.path" class="kn-chat-artifacts__image" alt="" />
                                 <KnCsvPreview v-else-if="entry.kind === 'csv'" :url="entry.file?.path ?? ''" />
+                                <q-btn v-if="canSaveDataset && (entry.kind === 'sql' ? entry.code?.trim() : entry.file?.sql_query?.trim())" flat no-caps dense icon="save" :label="$t('ai.dataset.saveAs')" :disable="replyRunning" data-test="save-query-dataset" @click="emit('save-query', entry.kind === 'sql' ? entry.code! : entry.file!.sql_query!)" />
                             </div>
                         </q-expansion-item>
                     </div>
@@ -67,13 +68,16 @@ const props = withDefaults(
         poppedOut?: boolean
         targetItemId?: string
         highlightedItemIds?: string[]
+        canSaveDataset?: boolean
+        replyRunning?: boolean
     }>(),
-    { poppedOut: false, targetItemId: '', highlightedItemIds: () => [] }
+    { poppedOut: false, targetItemId: '', highlightedItemIds: () => [], canSaveDataset: false, replyRunning: false }
 )
 
 const emit = defineEmits<{
     (e: 'close'): void
     (e: 'start-resize', event: MouseEvent): void
+    (e: 'save-query', query: string): void
 }>()
 
 const { t } = useI18n()

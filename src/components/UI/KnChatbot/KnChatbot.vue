@@ -124,14 +124,18 @@
                     :popped-out="poppedOut"
                     :target-item-id="artifactNavigationTargetId"
                     :highlighted-item-ids="artifactHighlightedItemIds"
+                    :can-save-dataset="canSaveDataset"
+                    :reply-running="awaitingReply"
                     @close="sidePanelVisible = false"
                     @start-resize="startSidePanelResize"
+                    @save-query="openDatasetDialog"
                 />
             </div>
 
             <div v-if="!poppedOut && !isMobile" class="kn-chatbot__resize" @mousedown="startResize"></div>
         </div>
     </Teleport>
+    <KnChatDatasetDialog v-if="datasetQuery" :query="datasetQuery" :data-source-label="selectedBm?.dataSourceLabel ?? ''" @close="datasetQuery = ''" />
 </template>
 
 <script setup lang="ts">
@@ -144,9 +148,21 @@ import { useVoiceInput } from './useVoiceInput'
 import { usePopOut } from './usePopOut'
 import KnChatMessage from './KnChatMessage.vue'
 import KnChatSidePanel from './KnChatSidePanel.vue'
+import KnChatDatasetDialog from './KnChatDatasetDialog.vue'
+import mainStore from '@/App.store'
+import functionalities from '@/UserFunctionalitiesConstants.json'
 
 const { t } = useI18n()
 const router = useRouter()
+const store = mainStore()
+const canSaveDataset = computed(() => !!store.user?.functionalities?.includes(functionalities.DATASET_MANAGEMENT))
+const datasetQuery = ref('')
+
+function openDatasetDialog(query: string) {
+    if (!canSaveDataset.value || !query.trim()) return
+    closePopOut()
+    datasetQuery.value = query
+}
 
 const { showAlert, minimizedToCard, isMobile, geometry, panelStyle, startDrag, startResize, closePanel, toggleChatbot: togglePanel, minimizeToCard, restoreFromCard } = useChatbotPanel()
 
