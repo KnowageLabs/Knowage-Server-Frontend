@@ -12,17 +12,6 @@ Create an **.env.local** file in the project root and set the following properti
 
 -   VITE_API_URL=http://localhost:8080
 
-To proxy AI requests through the local development server, add the following to
-**.env.local**, using the same base URL as the `KNOWAGE.AI.URL` configuration:
-
-```env
-VITE_AI_PROXY_TARGET=https://your-ai-server.example/enggptdata
-```
-
-Restart Vite after changing local environment variables. Matching AI requests use
-the same-origin `/knowage-ai` proxy in development only; production builds and the
-shared Knowage configuration remain unchanged. The local environment file is ignored by Git.
-
 ### Compiles and hot-reloads for development
 
 ```
