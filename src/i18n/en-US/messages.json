@@ -78,7 +78,6 @@
             "csvEmpty": "No data in this file.",
             "csvTruncated": "Showing first {n} rows.",
             "noArtifacts": "No artifacts yet. Send a message to start.",
-            "python": "Python Code",
             "sql": "SQL Query",
             "title": "Artifacts",
             "toggle": "Show / hide artifacts"

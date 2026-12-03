@@ -206,8 +206,8 @@ export function useAiChat(showAlert: Ref<boolean>, minimizedToCard: Ref<boolean>
     }
 
     function isRenderableSideItem(item: IChatBlock): boolean {
-        if (item.type === 'sql_query' || item.type === 'python_code') return true
-        return item.files.some((file) => isAllowedArtifactFileExt(file.ext))
+        if (item.type === 'sql_query') return true
+        return item.type === 'artifacts' && item.files.some((file) => isAllowedArtifactFileExt(file.ext))
     }
 
     function getLinkedRenderableItems(invocationId?: string): IChatBlock[] {
@@ -524,7 +524,7 @@ export function useAiChat(showAlert: Ref<boolean>, minimizedToCard: Ref<boolean>
                         } catch {
                             continue
                         }
-                        if (!['sql_query', 'artifacts', 'python_code'].includes(block?.type)) continue
+                        if (!['sql_query', 'artifacts'].includes(block?.type)) continue
 
                         if (block.type === 'artifacts' && Array.isArray(block.files)) {
                             const links: IChatLink[] = block.files.filter((f: any) => f.ext === 'url' && f.url && f.title).map((f: any) => ({ title: f.title, url: f.url }))

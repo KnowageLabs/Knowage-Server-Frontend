@@ -55,9 +55,4 @@ export interface IChatBlockArtifacts extends IChatBlockBase {
     edit?: boolean
 }
 
-export interface IChatBlockPython extends IChatBlockBase {
-    type: 'python_code'
-    code: string
-}
-
-export type IChatBlock = IChatBlockSql | IChatBlockArtifacts | IChatBlockPython
+export type IChatBlock = IChatBlockSql | IChatBlockArtifacts

@@ -69,7 +69,6 @@
       "csvEmpty": "Nessun dato in questo file.",
       "csvTruncated": "Visualizzazione delle prime {n} righe.",
       "noArtifacts": "Nessun artefatto ancora. Invia un messaggio per iniziare.",
-      "python": "Codice Python",
       "sql": "Query SQL",
       "title": "Artefatti",
       "toggle": "Mostra / nascondi artefatti"
