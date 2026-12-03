@@ -89,7 +89,7 @@ const { t } = useI18n()
 interface IArtifactEntry {
     key: string
     itemId: string
-    kind: 'sql' | 'python' | 'png' | 'csv'
+    kind: 'sql' | 'png' | 'csv'
     icon: string
     title: string
     code?: string
@@ -105,7 +105,7 @@ interface IArtifactGroup {
 
 function toEntries(item: IChatBlock): IArtifactEntry[] {
     if (item.type === 'sql_query') return [{ key: item.id, itemId: item.id, kind: 'sql', icon: 'storage', title: t('ai.sidePanel.sql'), code: item.query }]
-    if (item.type === 'python_code') return [{ key: item.id, itemId: item.id, kind: 'python', icon: 'code', title: t('ai.sidePanel.python'), code: item.code }]
+    if (item.type !== 'artifacts') return []
     return item.files
         .filter((file) => ['png', 'csv'].includes((file.ext ?? '').toLowerCase()))
         .map((file) => {

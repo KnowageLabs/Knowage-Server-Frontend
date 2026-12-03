@@ -11,7 +11,6 @@ const query = 'SELECT * FROM sales'
 const base = { conversationId: 1, invocationId: 'reply-1', createdAt: new Date(), question: 'Sales?' }
 const items: IChatBlock[] = [
     { ...base, id: 'sql', type: 'sql_query', query },
-    { ...base, id: 'python', type: 'python_code', code: 'print(1)' },
     { ...base, id: 'file', type: 'artifacts', files: [{ name: 'sales.csv', path: 'sales.csv', ext: 'csv', title: 'Sales', description: '', sql_query: query }] }
 ]
 let wrapper: ReturnType<typeof mount>
@@ -30,7 +29,7 @@ beforeEach(() => {
 afterEach(() => wrapper?.unmount())
 
 describe('Chatbot dataset actions', () => {
-    it('offers saving SQL queries and SQL-backed files, but not Python, and emits the exact query', async () => {
+    it('offers saving SQL queries and SQL-backed files and emits the exact query', async () => {
         await mountPanel()
         const actions = wrapper.findAll('[data-test="save-query-dataset"]')
         expect(actions).toHaveLength(2)
@@ -66,5 +65,23 @@ describe('Chatbot dataset actions', () => {
     it('disables saving while a reply is streaming', async () => {
         await mountPanel(true, true)
         expect(wrapper.findAll('[data-test="save-query-dataset"]').every((button) => button.attributes('disabled') !== undefined)).toBe(true)
+    })
+
+    it('ignores unsupported Python artifacts without displaying their code or empty groups', async () => {
+        await mountPanel()
+        const python = { ...base, id: 'python', invocationId: 'python-only', question: 'Hidden Python code', type: 'python_code', code: 'print(1)' } as unknown as IChatBlock
+        await wrapper.setProps({ items: [...items, python] })
+        expect(wrapper.findAll('.kn-chat-artifacts__group')).toHaveLength(1)
+        expect(wrapper.findAll('.kn-chat-artifacts__entry-body')).toHaveLength(2)
+        expect(wrapper.text()).not.toContain('print(1)')
+        expect(wrapper.text()).not.toContain('Hidden Python code')
+    })
+
+    it('shows the empty state when only an unsupported Python artifact is supplied', async () => {
+        await mountPanel()
+        const python = { ...base, id: 'python', type: 'python_code', code: 'print(1)' } as unknown as IChatBlock
+        await wrapper.setProps({ items: [python] })
+        expect(wrapper.find('.kn-chat-artifacts__group').exists()).toBe(false)
+        expect(wrapper.find('.kn-chat-artifacts__empty').exists()).toBe(true)
     })
 })
