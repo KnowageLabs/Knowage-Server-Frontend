@@ -27,6 +27,11 @@
                                     <q-icon :name="entry.icon" size="18px" />
                                 </q-item-section>
                                 <q-item-section class="ellipsis">{{ entry.title }}</q-item-section>
+                                <q-item-section v-if="canSaveDataset && (entry.kind === 'sql' ? entry.code?.trim() : entry.file?.sql_query?.trim())" side>
+                                    <q-btn flat round dense size="xs" icon="save" :aria-label="$t('ai.dataset.saveAs')" :title="poppedOut ? $t('ai.dataset.saveAs') : undefined" :disable="replyRunning" data-test="save-query-dataset" @click.stop="emit('save-query', entry.kind === 'sql' ? entry.code! : entry.file!.sql_query!)">
+                                        <q-tooltip v-if="!poppedOut" :delay="500">{{ $t('ai.dataset.saveAs') }}</q-tooltip>
+                                    </q-btn>
+                                </q-item-section>
                                 <q-item-section v-if="entry.file" side>
                                     <q-btn flat round dense size="sm" icon="download" tag="a" :href="entry.file.path" target="_blank" :title="poppedOut ? $t('common.download') : undefined" @click.stop>
                                         <q-tooltip v-if="!poppedOut" :delay="500" class="text-capitalize">{{ $t('common.download') }}</q-tooltip>
@@ -39,7 +44,6 @@
                                 <pre v-if="entry.code" class="kn-chat-artifacts__code">{{ entry.code }}</pre>
                                 <img v-else-if="entry.kind === 'png'" :src="entry.file?.path" class="kn-chat-artifacts__image" alt="" />
                                 <KnCsvPreview v-else-if="entry.kind === 'csv'" :url="entry.file?.path ?? ''" />
-                                <q-btn v-if="canSaveDataset && (entry.kind === 'sql' ? entry.code?.trim() : entry.file?.sql_query?.trim())" flat no-caps dense icon="save" :label="$t('ai.dataset.saveAs')" :disable="replyRunning" data-test="save-query-dataset" @click="emit('save-query', entry.kind === 'sql' ? entry.code! : entry.file!.sql_query!)" />
                             </div>
                         </q-expansion-item>
                     </div>

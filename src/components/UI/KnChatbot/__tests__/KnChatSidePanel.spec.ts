@@ -44,6 +44,25 @@ describe('Chatbot dataset actions', () => {
         expect(wrapper.find('[data-test="save-query-dataset"]').exists()).toBe(false)
     })
 
+    it('keeps the compact save action in the header without toggling the expander', async () => {
+        await mountPanel()
+        const entry = wrapper.find('.q-expansion-item')
+        const header = entry.find('.kn-chat-artifacts__entry-header')
+        const action = header.get('[data-test="save-query-dataset"]')
+
+        expect(action.find('.q-icon').text()).toBe('save')
+        expect(action.attributes('aria-label')).toBe('ai.dataset.saveAs')
+        expect(entry.find('.kn-chat-artifacts__entry-body [data-test="save-query-dataset"]').exists()).toBe(false)
+        await action.trigger('click')
+        expect(entry.classes()).toContain('q-expansion-item--expanded')
+
+        await header.trigger('click')
+        expect(entry.classes()).toContain('q-expansion-item--collapsed')
+        await action.trigger('click')
+        expect(entry.classes()).toContain('q-expansion-item--collapsed')
+        expect(wrapper.emitted('save-query')).toEqual([[query], [query]])
+    })
+
     it('disables saving while a reply is streaming', async () => {
         await mountPanel(true, true)
         expect(wrapper.findAll('[data-test="save-query-dataset"]').every((button) => button.attributes('disabled') !== undefined)).toBe(true)
