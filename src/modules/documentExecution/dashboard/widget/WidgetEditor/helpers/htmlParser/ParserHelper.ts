@@ -1,4 +1,4 @@
-import { ISelection, IVariable, IWidget } from '@/modules/documentExecution/dashboard/Dashboard'
+import { IDashboardDriver, ISelection, IVariable, IWidget } from '@/modules/documentExecution/dashboard/Dashboard'
 import { formatSelectionForDisplay } from '../../../ActiveSelectionsWidget/ActiveSelectionsWidgetHelpers'
 import deepcopy from 'deepcopy'
 import { formatNumberWithLocale, formatDateWithLocale as formatDateLocaleHelper, getJSDateFromDateString } from '@/helpers/commons/localeHelper'
@@ -9,7 +9,7 @@ import { showDashboardWidgetError } from '@/modules/documentExecution/dashboard/
 
 const { t } = i18n.global
 
-let drivers = [] as any[]
+let drivers = [] as IDashboardDriver[]
 let variables = [] as IVariable[]
 let activeSelections = [] as ISelection[]
 let widgetModel = null as IWidget | null
@@ -204,9 +204,38 @@ const parseHtmlFunctions = (rawHtml: string) => {
     allElements = parseRepeat(allElements)
     allElements = parseIf(allElements)
     allElements = parseAttrs(allElements)
+    const displayValues = protectParameterDisplayValues(parsedHtml)
     const placeholderResultHtml = checkPlaceholders(parsedHtml.firstChild ? (parsedHtml.firstChild as any).innerHTML : '')
-    const parseCalcResultHtml = parseCalc(placeholderResultHtml)
+    let parseCalcResultHtml = parseCalc(placeholderResultHtml)
+    displayValues.forEach((value, placeholder) => {
+        parseCalcResultHtml = parseCalcResultHtml.replaceAll(placeholder, value)
+    })
     return parseCalcResultHtml
+}
+
+const protectParameterDisplayValues = (document: Document) => {
+    const displayValues = new Map<string, string>()
+    // Keep calculation expressions intact and defer display values until after placeholder parsing.
+    const placeholders = new RegExp(`${advancedCalcRegex.source}|${calcRegex.source}|${paramsRegex.source}`, 'g')
+    const parameter = new RegExp(paramsRegex.source)
+    const textNodes = document.createTreeWalker(document, NodeFilter.SHOW_TEXT)
+    let node: Node | null
+    while ((node = textNodes.nextNode())) {
+        const parent = node.parentElement
+        if (parent?.closest('script, style, noscript, template')) continue
+        node.nodeValue = (node.nodeValue ?? '').replace(placeholders, (match) => {
+            if (!match.startsWith('[kn-parameter=')) return match
+            const parsedParameter = parameter.exec(match)
+            const driver = drivers.find((item) => item.urlName === parsedParameter?.[1])
+            if (!driver?.selectedValues || driver.selectedValues.length < 2) return match
+            const isDescription = !!parsedParameter?.[2]
+            const value = driver.selectedValues.map((item) => (isDescription ? item.description : item.value) ?? '').join(', ')
+            const placeholder = `KN_PARAMETER_DISPLAY_${crypto.randomUUID().replaceAll('-', '')}`
+            displayValues.set(placeholder, addSlashes(value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')))
+            return placeholder
+        })
+    }
+    return displayValues
 }
 
 const parseRepeat = (allElements: any) => {

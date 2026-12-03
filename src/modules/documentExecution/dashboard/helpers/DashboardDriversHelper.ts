@@ -49,7 +49,8 @@ export const getFormattedDashboardDrivers = (driversToFormat: (iParameter | IDas
             value: getFormattedDriverValue(driver),
             urlName: driver.urlName,
             driverLabel: driver.driverLabel,
-            description: getFormattedDriverDescription(driver)
+            description: getFormattedDriverDescription(driver),
+            selectedValues: driver.parameterValue?.map((item) => ({ value: item.value, description: item.description }))
         } as IDashboardDriver
         drivers.push(formattedDriver)
     })
