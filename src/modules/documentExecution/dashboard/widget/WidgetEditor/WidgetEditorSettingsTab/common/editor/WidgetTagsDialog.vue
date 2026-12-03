@@ -9,7 +9,7 @@
                     <template #avatar><q-icon name="info" color="blue-8" /></template>
                     {{ $t(`dashboard.widgetEditor.editorTags.hint.${mode}`) }}
                 </q-banner>
-                <WidgetEditorParameters v-if="mode === 'parameters'" :dashboard-id="dashboardId" @insertChanged="onInsertChanged" />
+                <WidgetEditorParameters v-if="visible && mode === 'parameters'" :dashboard-id="dashboardId" @insertChanged="onInsertChanged" />
                 <WidgetEditorVariables v-else-if="mode === 'variables'" :variables="variables" @insertChanged="onInsertChanged" />
                 <WidgetEditorInternationalization v-else-if="mode === 'internationalization'" @insertChanged="onInsertChanged" />
                 <WidgetEditorRepeater v-else-if="mode === 'repeater'" :widget-model="widgetModel" @insertChanged="onInsertChanged" />
@@ -84,6 +84,9 @@ export default defineComponent({
     watch: {
         mode() {
             this.setInitialInsertValue()
+        },
+        visible() {
+            this.setInitialInsertValue()
         }
     },
     created() {
@@ -91,12 +94,11 @@ export default defineComponent({
     },
     methods: {
         setInitialInsertValue() {
+            this.forInsert = ''
             switch (this.mode) {
                 case 'repeatIndex':
                     if (this.widgetModel.dataset) this.forInsert = '[kn-repeat-index]'
                     break
-                default:
-                    this.forInsert = ''
             }
         },
         onInsertChanged(value: string) {

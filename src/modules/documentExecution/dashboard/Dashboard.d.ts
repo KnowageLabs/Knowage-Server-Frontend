@@ -844,6 +844,7 @@ export interface IDashboardDriver {
     urlName: string
     driverLabel: string
     description?: string
+    selectedValues?: { value: string | number | Date | null; description: string }[]
 }
 
 export interface IGalleryItem {

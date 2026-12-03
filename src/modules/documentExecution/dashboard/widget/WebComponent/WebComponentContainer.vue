@@ -32,8 +32,7 @@ export default defineComponent({
             activeSelections: [] as ISelection[],
             htmlContent: '' as string,
             webComponentCss: '' as string,
-            webComponentRef: {} as any,
-            drivers: [] as IDashboardDriver[]
+            webComponentRef: null as any
         }
     },
     watch: {
@@ -49,6 +48,12 @@ export default defineComponent({
         variables() {
             this.loadDataToShow()
         },
+        drivers: {
+            handler() {
+                this.loadHTML()
+            },
+            deep: true
+        },
         // Without this, content saved in the widget editor stays stale until something else happens to
         // change widgetData/variables too, e.g. a full dashboard reload.
         propWidget: {
@@ -60,20 +65,19 @@ export default defineComponent({
     },
     mounted() {
         this.webComponentRef = this.$refs.webComponent as any
-        this.loadDrivers()
         this.loadActiveSelections()
         this.loadDataToShow()
     },
     computed: {
         ...mapState(store, ['dashboards']),
-        ...mapState(appStore, ['locale'])
+        ...mapState(appStore, ['locale']),
+        drivers(): IDashboardDriver[] {
+            return this.getDashboardDrivers(this.dashboardId) ?? []
+        }
     },
     methods: {
         ...mapActions(store, ['getInternationalization', 'setSelections', 'getAllDatasets', 'getDashboardDrivers']),
         ...mapActions(appStore, ['setError']),
-        loadDrivers() {
-            this.drivers = this.getDashboardDrivers(this.dashboardId)
-        },
         async loadDataToShow() {
             this.dataToShow = this.widgetData
             await this.loadHTML()

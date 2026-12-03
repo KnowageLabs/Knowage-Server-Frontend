@@ -1,5 +1,6 @@
 <template>
     <q-select v-model="selectedDriver" outlined dense :options="drivers" option-value="urlName" option-label="name" emit-value map-options :label="$t('common.parameter')" @update:model-value="onDriverValueChanged" />
+    <q-checkbox v-model="useDescription" :label="$t('common.description')" :disable="!selectedDriver" @update:model-value="onDriverValueChanged" />
 </template>
 
 <script lang="ts">
@@ -18,6 +19,7 @@ export default defineComponent({
     data() {
         return {
             selectedDriver: '',
+            useDescription: false,
             drivers: [] as IDashboardDriver[]
         }
     },
@@ -30,7 +32,7 @@ export default defineComponent({
             this.drivers = this.getDashboardDrivers(this.dashboardId)
         },
         onDriverValueChanged() {
-            const forInsert = `[kn-parameter='${this.selectedDriver}']`
+            const forInsert = this.selectedDriver ? `[kn-parameter='${this.selectedDriver}'${this.useDescription ? ' description' : ''}]` : ''
             this.$emit('insertChanged', forInsert)
         }
     }
