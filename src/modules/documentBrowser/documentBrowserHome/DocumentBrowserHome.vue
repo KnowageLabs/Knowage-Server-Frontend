@@ -188,7 +188,7 @@ export default defineComponent({
         async loadSearchDocuments() {
             if (!this.searchWord?.trim()) return
             this.loading = true
-            await this.$http.get(import.meta.env.VITE_KNOWAGE_CONTEXT + `/restful-services/2.0/documents?searchAttributes=all&searchKey=${this.searchWord}`).then((response: AxiosResponse<any>) => {
+            await this.$http.get(import.meta.env.VITE_KNOWAGE_CONTEXT + `/restful-services/2.0/documents?searchAttributes=all&searchKey=${encodeURIComponent(this.searchWord)}`).then((response: AxiosResponse<any>) => {
                 this.searchedDocuments = response.data
                 this.searchExecuted = true
             })
