@@ -63,6 +63,9 @@ const store = defineStore('store', {
             return this.user
         },
         setUser(user) {
+            if (this.user?.userId !== user?.userId || this.user?.organization !== user?.organization || this.user?.sessionRole !== user?.sessionRole) {
+                this.setHomePage({ loading: true })
+            }
             if (user?.organization) localStorage.setItem('organization', user.organization)
             else localStorage.removeItem('organization')
             if (user?.userId && user.userId === `public-${user.organization}`) localStorage.setItem('public', true)

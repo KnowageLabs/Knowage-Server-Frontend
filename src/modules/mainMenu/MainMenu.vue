@@ -120,7 +120,6 @@ export default defineComponent({
             downloads: 'downloads',
             locale: 'locale',
             news: 'news',
-            stateHomePage: 'homePage',
             isEnterprise: 'isEnterprise',
             isEnterpriseValid: 'isEnterpriseValid',
             licenses: 'licenses',
@@ -268,9 +267,7 @@ export default defineComponent({
         },
         findHomePage(dynMenu) {
             for (const item of dynMenu) {
-                const hasUrl = 'to' in item || 'url' in item
-
-                if (hasUrl) return item
+                if (item.to || item.url) return item
 
                 if (item.items?.length) {
                     const found = this.findHomePage(item.items)
@@ -299,6 +296,7 @@ export default defineComponent({
             return item.to.replace(/\\\//g, '/')
         },
         async loadMenu(recursive = false) {
+            this.setHomePage({ loading: true })
             this.setLoading(true)
             let localObject = { locale: this.$i18n.fallbackLocale.toString() }
             if (Object.keys(this.locale).length !== 0) localObject = { locale: this.locale }
@@ -319,26 +317,20 @@ export default defineComponent({
                     this.dynamicUserFunctionalities = response.data.dynamicUserFunctionalities.sort((el1, el2) => {
                         return el1.prog - el2.prog
                     })
-                    if (this.dynamicUserFunctionalities.length > 0) {
-                        const homePage = this.findHomePage(this.dynamicUserFunctionalities) || {}
-                        if (homePage && Object.keys(homePage).length !== 0) {
-                            if (!this.stateHomePage.label) {
-                                this.setHomePage(homePage)
-                            }
-                        } else this.setHomePage({ loading: false })
-                    } else this.setHomePage({ loading: false })
+                    const homePage = this.findHomePage(this.dynamicUserFunctionalities) || {}
                     const responseCommonUserFunctionalities = response.data.commonUserFunctionalities
                     for (const index in responseCommonUserFunctionalities) {
                         const item = responseCommonUserFunctionalities[index]
                         item.visible = this.isItemToDisplay(item)
-                        if (parseInt(index) == 0 && this.stateHomePage?.to) item.to = this.stateHomePage.to.replaceAll('\\/', '/')
+                        if (parseInt(index) == 0 && homePage.to) item.to = homePage.to.replaceAll('\\/', '/')
                         this.commonUserFunctionalities.push(item)
                     }
                     this.updateNewsAndDownload()
+                    this.setHomePage(homePage)
                 })
                 .catch(() => {
                     if (recursive) this.logout()
-                    else this.loadMenu(true)
+                    else return this.loadMenu(true)
                 })
                 .finally(() => {
                     this.setLoading(false)

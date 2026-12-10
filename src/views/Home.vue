@@ -35,9 +35,6 @@ export default defineComponent({
             logo: logo
         }
     },
-    beforeMounted() {
-        this.resolveHomeTarget()
-    },
     beforeUnmount() {
         this.stopGlobalLoading()
     },
@@ -49,7 +46,7 @@ export default defineComponent({
             this.contentLoaded = false
             this.stopGlobalLoading()
 
-            if (this.homePage?.loading) return
+            if (this.homePage?.loading !== false) return
 
             const homeButtonUrl = this.user?.configuration?.['home.button.url']
             if (homeButtonUrl) {
@@ -130,6 +127,7 @@ export default defineComponent({
     },
     watch: {
         homePage: {
+            immediate: true,
             handler() {
                 this.resolveHomeTarget()
             },
