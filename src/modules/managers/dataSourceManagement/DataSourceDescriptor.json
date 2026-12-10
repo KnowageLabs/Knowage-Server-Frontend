@@ -13,7 +13,8 @@
     "filterFields": ["label", "descr"],
     "iconTypesMap": {
         "MongoDialect": {
-            "dbIcon": "db-database"
+            "dbIcon": "db-database",
+            "tooltip": "MongoDB"
         },
         "hive": {
             "dbIcon": "db-apache-hive",
@@ -32,12 +33,12 @@
             "tooltip": "Big Query"
         },
         "org.hibernate.dialect.DB2400Dialect": {
-            "dbIcon": "db-google-spanner",
+            "dbIcon": "db-database",
             "style": {
                 "background-color": "#e91e63",
                 "color": "white"
             },
-            "tooltip": "Google Spanner"
+            "tooltip": "IBM Db2 for i (AS/400)"
         },
         "org.hibernate.dialect.Hive2Dialect": {
             "dbIcon": "db-apache-hive",
@@ -48,20 +49,20 @@
             "tooltip": "Hive"
         },
         "org.hibernate.dialect.MySQLDialect": {
-            "dbIcon": "db-mariadb",
+            "dbIcon": "db-database",
             "style": {
                 "background-color": "#673ab7",
                 "color": "white"
             },
-            "tooltip": "MySql"
+            "tooltip": "MySQL"
         },
         "org.hibernate.dialect.MySQLInnoDBDialect": {
-            "dbIcon": "db-mariadb",
+            "dbIcon": "db-database",
             "style": {
                 "background-color": "#3f51b5",
                 "color": "white"
             },
-            "tooltip": "MySql - InnoDB"
+            "tooltip": "MySQL - InnoDB"
         },
         "org.hibernate.dialect.Oracle9Dialect": {
             "dbIcon": "db-oracle",
@@ -80,7 +81,7 @@
             "tooltip": "Oracle"
         },
         "org.hibernate.dialect.PostgreSQLDialect": {
-            "dbIcon": "db-Postgresql",
+            "dbIcon": "db-postgresql",
             "style": {
                 "background-color": "#03a9f4",
                 "color": "white"
@@ -88,7 +89,7 @@
             "tooltip": "PostgreSQL"
         },
         "org.hibernate.dialect.RedShiftDialect": {
-            "dbIcon": "db-AWS-Redshift",
+            "dbIcon": "db-aws-redshift",
             "style": {
                 "background-color": "#00bcd4",
                 "color": "white"
