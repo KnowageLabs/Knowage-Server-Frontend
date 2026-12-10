@@ -58,6 +58,9 @@ const store = defineStore('store', {
             return this.user
         },
         setUser(user) {
+            if (this.user?.userId !== user?.userId || this.user?.organization !== user?.organization || this.user?.sessionRole !== user?.sessionRole) {
+                this.setHomePage({ loading: true })
+            }
             localStorage.setItem('organization', user.organization)
             if (user.userId === `public-${user.organization}`) localStorage.setItem('public', true)
             else localStorage.removeItem('public')
@@ -91,7 +94,7 @@ const store = defineStore('store', {
             this.news = hasNews
         },
         setHomePage(homePage) {
-            this.homePage = homePage
+            this.homePage = { loading: false, ...(homePage || {}) }
         },
         setInternationalization(internationalization) {
             this.internationalization = internationalization

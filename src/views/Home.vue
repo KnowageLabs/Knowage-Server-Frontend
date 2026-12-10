@@ -1,6 +1,6 @@
 <template>
-    <iframe v-if="!homePage.loading && homePage.label && completeUrl" :src="`${completeUrl}`"></iframe>
-    <div v-if="!homePage.loading && !homePage.label" class="homeContainer">
+    <iframe v-if="homePage.loading === false && hasConfiguredHomeTarget && completeUrl" :src="`${completeUrl}`"></iframe>
+    <div v-if="showDefaultHome" class="homeContainer">
         <div class="upperSection p-d-flex">
             <div class="p-d-flex p-flex-column kn-flex">
                 <div class="logo">
@@ -48,14 +48,14 @@ export default defineComponent({
     name: 'home',
     data() {
         return {
-            completeUrl: false
+            completeUrl: ''
         }
-    },
-    beforeMounted() {
-        this.setCompleteUrl()
     },
     methods: {
         setCompleteUrl() {
+            this.completeUrl = ''
+            if (this.homePage?.loading !== false) return
+
             if (this.homePage?.url || this.homePage?.to) {
                 this.completeUrl = this.homePage.url
                 if (this.homePage.to) {
@@ -63,8 +63,6 @@ export default defineComponent({
                     if (this.isFunctionality(to) || this.isADocument(to)) this.$router.push(to)
                     else this.completeUrl = import.meta.env.VITE_HOST_URL + this.homePage.to.replaceAll('\\/', '/')
                 }
-            } else {
-                this.completeUrl = false
             }
         },
         isFunctionality(to: string): boolean {
@@ -78,11 +76,21 @@ export default defineComponent({
         ...mapState(mainStore, {
             homePage: 'homePage',
             user: 'user'
-        })
+        }),
+        hasConfiguredHomeTarget(): boolean {
+            return !!(this.homePage?.url || this.homePage?.to)
+        },
+        showDefaultHome(): boolean {
+            return this.homePage?.loading === false && !this.hasConfiguredHomeTarget
+        }
     },
     watch: {
-        homePage(oldHomePage, newHomePage) {
-            if (oldHomePage !== newHomePage) this.setCompleteUrl()
+        homePage: {
+            immediate: true,
+            handler() {
+                this.setCompleteUrl()
+            },
+            deep: true
         }
     }
 })

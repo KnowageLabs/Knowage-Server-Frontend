@@ -112,7 +112,6 @@ export default defineComponent({
             downloads: 'downloads',
             locale: 'locale',
             news: 'news',
-            stateHomePage: 'homePage',
             isEnterprise: 'isEnterprise',
             licenses: 'licenses'
         })
@@ -284,6 +283,7 @@ export default defineComponent({
         },
         async loadMenu(recursive = false) {
             window.addEventListener('resize', this.getDimensions)
+            this.setHomePage({ loading: true })
             this.setLoading(true)
             let localObject = { locale: this.$i18n.fallbackLocale.toString() }
             if (Object.keys(this.locale).length !== 0) localObject = { locale: this.locale }
@@ -304,26 +304,20 @@ export default defineComponent({
                     this.dynamicUserFunctionalities = response.data.dynamicUserFunctionalities.sort((el1, el2) => {
                         return el1.prog - el2.prog
                     })
-                    if (this.dynamicUserFunctionalities.length > 0) {
-                        const homePage = this.findHomePage(this.dynamicUserFunctionalities) || {}
-                        if (homePage && Object.keys(homePage).length !== 0) {
-                            if (!this.stateHomePage.label) {
-                                this.setHomePage(homePage)
-                            }
-                        }
-                    }
+                    const homePage = this.findHomePage(this.dynamicUserFunctionalities) || {}
                     const responseCommonUserFunctionalities = response.data.commonUserFunctionalities
                     for (const index in responseCommonUserFunctionalities) {
                         const item = responseCommonUserFunctionalities[index]
                         item.visible = this.isItemToDisplay(item)
-                        if (parseInt(index) == 0 && this.stateHomePage?.to) item.to = this.stateHomePage.to.replaceAll('\\/', '/')
+                        if (parseInt(index) == 0 && homePage.to) item.to = homePage.to.replaceAll('\\/', '/')
                         this.commonUserFunctionalities.push(item)
                     }
                     this.updateNewsAndDownload()
+                    this.setHomePage(homePage)
                 })
                 .catch(() => {
                     if (recursive) this.logout()
-                    else this.loadMenu(true)
+                    else return this.loadMenu(true)
                 })
                 .finally(() => {
                     this.setLoading(false)
