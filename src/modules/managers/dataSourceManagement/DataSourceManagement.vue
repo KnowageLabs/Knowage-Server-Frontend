@@ -27,10 +27,11 @@
                 <template #option="slotProps">
                     <div class="kn-list-item" data-test="list-item">
                         <Avatar
-                            v-tooltip="dataSourceDescriptor.iconTypesMap[slotProps.option.dialectName]?.tooltip"
-                            :icon="dataSourceDescriptor.iconTypesMap[slotProps.option.dialectName]?.dbIcon"
+                            v-tooltip="dataSourceDescriptor.iconTypesMap[slotProps.option.dialectName]?.tooltip ?? slotProps.option.dialectName"
+                            class="datasource-icon"
+                            :icon="dataSourceDescriptor.iconTypesMap[slotProps.option.dialectName]?.dbIcon ?? 'db-database'"
                             shape="circle"
-                            size="medium"
+                            size="normal"
                             :style="dataSourceDescriptor.iconTypesMap[slotProps.option.dialectName]?.style"
                         />
                         <div class="kn-list-item-text">
@@ -185,3 +186,16 @@ export default defineComponent({
     }
 })
 </script>
+
+<style scoped lang="scss">
+.datasource-icon {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+
+    :deep(.p-avatar-icon) {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+}
+</style>
