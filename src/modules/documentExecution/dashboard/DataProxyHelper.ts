@@ -215,7 +215,9 @@ export const getVariableData = async (variable: IVariable, datasets: IDataset[],
     if (!selectedDataset) return
     const configuredDataset = dashboardDatasets.find((dataset: IDashboardDataset) => dataset.id === variable.dataset)
     const url = `/restful-services/2.0/datasets/${selectedDataset.label}/data?offset=-1&size=-1&widgetName=undefined`
-    const postData = { aggregations: { dataset: selectedDataset.label, measures: [], categories: [] }, parameters: {}, drivers: {}, selections: {}, indexes: configuredDataset?.indexes ?? [] }
+    const column = variable.column
+    const categories = column ? [{ id: column, alias: column, columnName: column, orderType: '', funct: 'NONE' }] : []
+    const postData = { aggregations: { dataset: selectedDataset.label, measures: [], categories }, parameters: {}, drivers: {}, selections: {}, indexes: configuredDataset?.indexes ?? [] }
     if (configuredDataset) {
         addParametersToData(configuredDataset, undefined, postData, undefined, documentDrivers)
         addDriversToData(configuredDataset, postData)

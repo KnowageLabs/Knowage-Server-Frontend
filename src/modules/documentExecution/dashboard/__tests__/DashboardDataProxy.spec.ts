@@ -130,21 +130,27 @@ describe('dataset variable execution context', () => {
         vi.mocked(luxonFormatDate).mockReturnValue('2024-01-01')
     })
 
-    it('loads a column variable using configured parameters, current drivers and indexes before the dashboard is stored', async () => {
+    it('requests only the variable column with the configured dataset execution context', async () => {
         const variable = { name: 'previous_year', type: 'dataset', dataset: 7, column: 'UNIT_SALES', value: '' }
         const http = {
             post: vi.fn().mockImplementation((_url, body) => {
                 if (body.parameters.year !== '2024' || body.parameters.region !== 'EMEA' || !body.drivers.Country) return Promise.reject(new Error('Missing dataset execution context'))
-                return Promise.resolve({ data: { metaData: { fields: ['recNo', { header: 'UNIT_SALES', name: 'column_2' }] }, rows: [{ column_1: 'ignored', column_2: 42 }] } })
+                return Promise.resolve({ data: { metaData: { fields: [{ header: 'UNIT_SALES', name: 'column_1' }] }, rows: [{ column_1: 42 }, { column_1: 99 }] } })
             })
         }
 
         await setVariableValueFromDataset(variable, datasets, http, dashboardDatasets, createDrivers())
 
         expect(variable.value).toBe(42)
+        expect(http.post).toHaveBeenCalledTimes(1)
         expect(http.post).toHaveBeenCalledWith(
-            expect.stringContaining('/2.0/datasets/DS_CHART/data?'),
+            expect.stringContaining('/2.0/datasets/DS_CHART/data?offset=-1&size=-1&widgetName=undefined'),
             expect.objectContaining({
+                aggregations: {
+                    dataset: 'DS_CHART',
+                    measures: [],
+                    categories: [{ id: 'UNIT_SALES', alias: 'UNIT_SALES', columnName: 'UNIT_SALES', orderType: '', funct: 'NONE' }]
+                },
                 parameters: { year: '2024', region: 'EMEA', countries: ['IT', 'FR'], date: '2024-01-01' },
                 drivers: { Country: ['IT'] },
                 indexes: dashboardDatasets[1].indexes
@@ -161,6 +167,7 @@ describe('dataset variable execution context', () => {
         await setVariableValueFromDataset(variable, datasets, http, dashboardDatasets, createDrivers())
 
         expect(variable.pivotedValues).toEqual({ 2023: 10, 2024: 20 })
+        expect(http.post.mock.calls[0][1].aggregations).toEqual({ dataset: 'DS_CHART', measures: [], categories: [] })
         expect(http.post.mock.calls[0][1].parameters.year).toBe('2024')
     })
 
