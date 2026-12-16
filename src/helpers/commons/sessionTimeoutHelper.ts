@@ -1,5 +1,6 @@
 import { Notify } from 'quasar'
 import i18n from '@/App.i18n'
+import router from '@/App.routes'
 import axios from '@/axios.js'
 import authHelper from '@/helpers/commons/authHelper'
 
@@ -46,8 +47,11 @@ function start(configurations: Record<string, any>): void {
 
         if (elapsed >= timeout) {
             stop()
-            const currentPath = window.location.pathname + window.location.search + window.location.hash
-            authHelper.logout(false, 'sessionExpired', currentPath || undefined)
+            // The document browser can update the URL without navigating through Vue Router.
+            const { pathname, search, hash } = window.location
+            const base = router.options.history.base
+            const path = pathname === base || pathname.startsWith(`${base}/`) ? pathname.slice(base.length) || '/' : pathname
+            authHelper.logout(false, 'sessionExpired', path + search + hash)
         } else if (elapsed >= timeout - warningAdvance && !warningShown) {
             warningShown = true
             warningDismiss = Notify.create({
