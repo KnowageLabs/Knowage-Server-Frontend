@@ -420,6 +420,9 @@ export default defineComponent({
             delete docToSave.drivers
             delete docToSave.outputParameters
             delete docToSave.dataSetLabel
+            if (docToSave.typeCode === 'DASHBOARD' || docToSave.engine === EnginesConstants.DASHBOARD_ENGINE || docToSave.engine === EnginesConstants.COCKPIT_ENGINE || !docToSave.dataSourceLabel) {
+                docToSave.dataSourceLabel = null
+            }
 
             await this.saveRequest(docToSave)
                 .then(async (response: AxiosResponse<any>) => {

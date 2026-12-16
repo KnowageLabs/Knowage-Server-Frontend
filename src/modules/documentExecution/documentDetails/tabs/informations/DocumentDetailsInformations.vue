@@ -131,7 +131,7 @@
                                     </q-select>
                                 </div>
                                 <div v-if="isDataSourceVisible" class="col-6">
-                                    <q-select outlined dense emit-value map-options v-model="document.dataSourceLabel" :options="availableDatasources" option-label="label" option-value="label" :label="$t('managers.businessModelManager.dataSource')" />
+                                    <q-select outlined dense clearable emit-value map-options v-model="document.dataSourceLabel" :options="availableDatasources" option-label="label" option-value="label" :label="$t('managers.businessModelManager.dataSource')" @update:model-value="$emit('touched')" />
                                 </div>
                                 <div v-if="isDataSetVisible" class="col-6">
                                     <q-input outlined dense readonly :model-value="dataset.name" :label="$t('common.dataset')" @click="showDatasetDialog = true">
@@ -297,6 +297,7 @@ export default defineComponent({
             return []
         },
         isDataSourceVisible(): boolean {
+            if (!this.document.engine || this.document.typeCode === 'DASHBOARD') return false
             switch (this.document.engine) {
                 case 'knowageofficeengine':
                 case 'knowagecompositedoce':
@@ -304,6 +305,7 @@ export default defineComponent({
                 case 'knowagechartengine':
                 case 'knowagenetworkengine':
                 case 'knowagecockpitengine':
+                case 'knowagedashboardengine':
                 case 'knowagedossierengine':
                 case 'knowagekpiengine':
                 case 'knowagesvgviewerengine':

@@ -3,7 +3,7 @@ export interface iDocument {
     creationUser: string
     dataSetId: number
     dataSetLabel: any
-    dataSourceLabel: string
+    dataSourceLabel: string | null
     datasetsIds: any
     description: string
     docVersion: any
