@@ -2,7 +2,7 @@
     <q-toolbar class="kn-toolbar kn-toolbar--secondary">
         <q-toolbar-title>{{ tenant.TENANT_NAME }}</q-toolbar-title>
 
-        <q-btn flat round dense icon="save" data-test="submit-button" @click="handleSubmit">
+        <q-btn flat round dense icon="save" :disable="loading" data-test="submit-button" @click="handleSubmit">
             <q-tooltip :delay="500" class="text-capitalize">{{ $t('common.save') }}</q-tooltip>
         </q-btn>
         <q-btn flat round dense icon="cancel" data-test="close-button" @click="closeTemplateConfirm">
@@ -46,6 +46,7 @@ import tabViewDescriptor from './TenantManagementTabViewDescriptor.json'
 import TenantDetail from './DetailTab/TenantDetail.vue'
 import mainStore from '../../../../App.store'
 import { mapActions } from 'pinia'
+import { createTenantSaveRequests } from './TenantManagementSaveHelper'
 
 export default defineComponent({
     components: {
@@ -66,6 +67,7 @@ export default defineComponent({
             tabViewDescriptor,
             loading: false,
             touched: false,
+            changedFields: [] as string[],
             operation: 'insert',
             tenant: {} as iTenant,
             listOfThemes: [] as any,
@@ -116,6 +118,7 @@ export default defineComponent({
             this.loading = true
             this.listOfSelectedDataSources = null
             this.touched = false
+            this.changedFields = []
 
             await this.loadData(`/datasources?TENANT=${this.tenant.TENANT_NAME}`).then((response: AxiosResponse<any>) => {
                 const dataSources = response.data.root
@@ -141,9 +144,14 @@ export default defineComponent({
             if (!this.validateTenantName()) {
                 return
             }
-            const url = import.meta.env.VITE_KNOWAGE_CONTEXT + '/restful-services/multitenant/save'
-
-            await this.$http.post(url, this.createTenantToSave()).then((response: AxiosResponse<any>) => {
+            this.loading = true
+            try {
+                const requests = createTenantSaveRequests(this.tenant, this.changedFields, () => this.createTenantToSave())
+                let newUser = ''
+                for (const request of requests) {
+                    const response = await this.$http.post(import.meta.env.VITE_KNOWAGE_CONTEXT + '/restful-services' + request.path, request.body)
+                    newUser = response.data.NEW_USER
+                }
                 if (this.selectedTenant) {
                     this.setInfo({
                         title: this.$t(this.tabViewDescriptor.operation[this.operation].toastTitle),
@@ -152,14 +160,16 @@ export default defineComponent({
                 } else {
                     this.setInfo({
                         title: this.$t(this.tabViewDescriptor.operation[this.operation].toastTitle),
-                        msg: this.$t(this.tabViewDescriptor.operation.success) + response.data.NEW_USER,
+                        msg: this.$t(this.tabViewDescriptor.operation.success) + newUser,
                         duration: 0
                     })
                 }
 
                 this.$emit('inserted')
                 this.$router.replace('/tenants-management')
-            })
+            } finally {
+                this.loading = false
+            }
         },
 
         createTenantToSave() {
@@ -184,11 +194,13 @@ export default defineComponent({
 
         onFieldChange(event) {
             this.tenant[event.fieldName] = event.value
+            if (!this.changedFields.includes(event.fieldName)) this.changedFields.push(event.fieldName)
             this.touched = true
             this.$emit('touched')
         },
 
         setSelectedDataSources() {
+            if (!this.changedFields.includes('DS_LIST')) this.changedFields.push('DS_LIST')
             this.touched = true
             this.$emit('touched')
         },
